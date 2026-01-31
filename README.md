@@ -5,5 +5,5 @@ Application client-serveur pour :
 - Vérifier la robustesse d'un mot de passe
 - Fournir des conseils de sécurité
 
-Backend: Python (FastAPI)
-Frontend: JavaFX
+**Backend**: Python (FastAPI)
+**Frontend**: JavaFX

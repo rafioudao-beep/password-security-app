@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Layout principal (menu fixe + contenu) -->
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controllers.MainLayoutController"
+            prefWidth="1000" prefHeight="600">
+
+    <left>
+        <VBox fx:id="menuBox" spacing="15" styleClass="menu">
+            <Label text="🔐 Password App" styleClass="menu-title"/>
+
+            <Button text="Accueil" onAction="#showHome"/>
+            <Button text="Générer" onAction="#showGenerate"/>
+            <Button text="Analyser" onAction="#showAnalyze"/>
+        </VBox>
+    </left>
+
+    <!-- Zone centrale (change de vue) -->
+    <center>
+        <!-- chargement dynamique des vues avec StackPane -->
+        <StackPane fx:id="contentPane"/>
+    </center>
+
+</BorderPane>
+
+

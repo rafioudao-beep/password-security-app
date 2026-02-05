@@ -1,7 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.StackPane?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml">
-    <Label text="🔎 Analyse du mot de passe" />
-</StackPane>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<AnchorPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controllers.AnalyzeController">
+
+    <!-- Carte centrale -->
+    <VBox spacing="20"
+          styleClass="card"
+          AnchorPane.topAnchor="60"
+          AnchorPane.leftAnchor="80"
+          AnchorPane.rightAnchor="80">
+
+        <!-- Titre -->
+        <Label text="🔎 Analyse du mot de passe" styleClass="page-title"/>
+
+        <!-- Champ mot de passe -->
+        <VBox spacing="5">
+
+            <Label text="Entrez votre mot de passe :" />
+            <HBox spacing="5">
+                <TextField fx:id="passwordField" promptText="Password..."/>
+                <Button text="Analyser" onAction="#analyzePassword"/>
+            </HBox>  
+
+            <Label fx:id="errorLabel" styleClass="error-label"/>
+
+            <!-- Barre de progression -->
+            <Label text="Niveau de robustesse :" />
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ProgressBar fx:id="strengthBar" prefWidth="150" progress="0"/>
+                <Label fx:id="strengthLabel" />
+            </HBox>
+
+        </VBox>
+    
+
+    </VBox>
+
+</AnchorPane>

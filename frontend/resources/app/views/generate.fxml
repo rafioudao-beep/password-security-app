@@ -20,7 +20,7 @@
 
         <!-- Saisie de la longueur du mot de passe -->
         <HBox spacing="5">
-            <Label text="Entrer la longueur:" styleClass=""/>
+            <Label text="Entrer la longueur du mot de passe:" styleClass=""/>
             <TextField fx:id="lengthField" promptText="Ex: 12"/>
         </HBox>
 
@@ -36,9 +36,8 @@
         </VBox>
 
         <!-- Champ de gestion des erreurs -->
-        <TextField fx:id="errorField" 
-                   editable="false" 
-                   styleClass="error-field"/>
+        <Label fx:id="errorlabel"
+                styleClass="error-label"/>
 
     </VBox>
 </AnchorPane>

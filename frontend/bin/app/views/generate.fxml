@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+
 <AnchorPane 
     xmlns:fx="http://javafx.com/fxml"
     xmlns="http://javafx.com/javafx"
@@ -16,12 +17,12 @@
         AnchorPane.rightAnchor="80">
 
         <!-- Title -->
-        <Label text="🔐 Génération de mot de passe" styleClass="page-title"/>
+        <Label text="🔐 Générateur de mot de passe" styleClass="page-title"/>
 
         <!-- Saisie de la longueur du mot de passe -->
         <HBox spacing="5">
-            <Label text="Entrer la longueur du mot de passe:" styleClass=""/>
-            <TextField fx:id="lengthField" promptText="Ex: 12"/>
+            <Label text="Entrer la longueur du mot de passe:" styleClass="text-label"/>
+            <TextField fx:id="lengthField" promptText="Ex: 12" prefWidth="50"/>
         </HBox>
 
         <!-- Résultat + copier -->
@@ -29,15 +30,20 @@
             <HBox spacing="5">
                 <TextField fx:id="passwordField"
                            editable="false"
-                           promptText="Mot de passe généré"/>
+                           prefWidth="200"
+                           promptText="Password..."/>
                 <Button text="📋" fx:id="copyButton"/>
             </HBox>
-            <Button text="Générer" fx:id="generatebtn" onAction="#generatePassword"/>
+            <Button text="Générer" 
+                    fx:id="generatebtn" 
+                    onAction="#generatePassword" 
+                    styleClass="primary-btn"/>
         </VBox>
 
         <!-- Champ de gestion des erreurs -->
         <Label fx:id="errorlabel"
                 styleClass="error-label"/>
+
 
     </VBox>
 </AnchorPane>

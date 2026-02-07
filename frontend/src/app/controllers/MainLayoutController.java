@@ -1,5 +1,7 @@
 package app.controllers;
 
+import java.io.IOException;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.StackPane;
@@ -12,21 +14,21 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
-        showHome();         // page par défaut
+        showHome();         // page par défaut  
     }
 
     @FXML
-    private void showHome() {
+    public void showHome() {
         loadView("/app/views/home.fxml");
     }
 
     @FXML
-    private void showGenerate() {
+    public void showGenerate() {
         loadView("/app/views/generate.fxml");
     }
 
     @FXML
-    private void showAnalyze() {
+    public void showAnalyze() {
         loadView("/app/views/analyze.fxml");
     }
 
@@ -36,8 +38,11 @@ public class MainLayoutController {
         try {
             Node view = FXMLLoader.load(getClass().getResource(path));
             contentPane.getChildren().setAll(view);
-        } catch (Exception e) {
+
+
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
 }

@@ -21,7 +21,10 @@
             "c:\\javafx\\javafx-sdk-17.0.18\\lib\\javafx.media.jar",
             "c:\\javafx\\javafx-sdk-17.0.18\\lib\\javafx.swing.jar",
             "c:\\javafx\\javafx-sdk-17.0.18\\lib\\javafx.web.jar",
-            "c:\\javafx\\javafx-sdk-17.0.18\\lib\\javafx-swt.jar"
+            "c:\\javafx\\javafx-sdk-17.0.18\\lib\\javafx-swt.jar",
+            "c:\\javafx\\libs\\ikonli-core-12.3.1.jar",
+            "c:\\javafx\\libs\\ikonli-fontawesome5-pack-12.3.1.jar",
+            "c:\\javafx\\libs\\materialfx-11.17.0.jar"
         ],
         "exclude": [
             "c:\\Users\\RAFIOU\\javafx\\openjfx-25.0.2_windows-x64_bin-sdk\\javafx-sdk-25.0.2\\lib\\javafx-swt.jar"

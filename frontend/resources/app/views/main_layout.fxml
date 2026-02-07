@@ -19,10 +19,12 @@
         </VBox>
     </left>
 
-    <!-- Zone centrale (change de vue) -->
-    <center>
-        <!-- chargement dynamique des vues avec StackPane -->
+     <!-- Zone centrale avec image de fond fixe -->
+    <center> 
+        
+        <!-- chargement dynamique des vues avec StackPane --> 
         <StackPane fx:id="contentPane"/>
+
     </center>
 
 </BorderPane>

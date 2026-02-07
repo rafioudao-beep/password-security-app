@@ -41,7 +41,6 @@ public class AnalyzeController {
 
     }
 
-
     // private void updateStrength(String password) {
     //     int score = 0;
 

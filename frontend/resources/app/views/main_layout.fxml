@@ -10,12 +10,19 @@
             prefWidth="1000" prefHeight="600">
 
     <left>
-        <VBox fx:id="menuBox" spacing="15" styleClass="menu">
-            <Label text="🔐 Password App" styleClass="menu-title"/>
+        <VBox fx:id="menuBox" spacing="50" styleClass="menu">
 
-            <Button text="Accueil" onAction="#showHome"/>
-            <Button text="Générer" onAction="#showGenerate"/>
-            <Button text="Analyser" onAction="#showAnalyze"/>
+            <VBox spacing="20" alignment="CENTER">
+                <Label text="🔐 Unbreakable Password" styleClass="menu-title"/>
+                <Separator/>
+            </VBox>
+
+            <VBox spacing="20" alignment="CENTER_LEFT" styleClass="menu-section">
+                <Button text="Accueil" onAction="#showHome"/>
+                <Button text="Générer" onAction="#showGenerate"/>
+                <Button text="Analyser" onAction="#showAnalyze"/>
+            </VBox>
+
         </VBox>
     </left>
 

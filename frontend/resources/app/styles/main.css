@@ -18,10 +18,20 @@
     -fx-background-color: transparent;
     -fx-text-fill: white;
     -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
 }
 
 .menu .button:hover {
-    -fx-background-color: #2e2e42;
+    -fx-background-color: white;
+    -fx-text-fill: #1e1e2f;
+}
+
+.separator .line {
+    -fx-background-color: white;
+    -fx-pref-height: 1px;
+    -fx-pref-width: 20px;
+    -fx-border-radius: 10px;
 }
 
 .card {
@@ -42,4 +52,40 @@
     -fx-font-weight: bold;
 }
 
+.subtitle {
+    -fx-font-size: 15px;
+    -fx-text-fill: #555;
+    -fx-font-style: italic;
+}
 
+.tip-label {
+    -fx-font-size: 15px;
+    -fx-text-fill: #555;
+    -fx-font-weight: bold;
+}
+
+.tip-content .label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #555;
+}
+
+.tip-content {
+    -fx-padding: 15;
+    /* -fx-background-color: rgba(174, 177, 184, 0.92); */
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 4);
+}
+
+/* ===== Boutons accueil ===== */
+/* .home-btn {
+    -fx-background-color: linear-gradient(to right, #22c55e, #16a34a);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.home-btn:hover {
+    -fx-background-color: linear-gradient(to right, #16a34a, #15803d);
+} */

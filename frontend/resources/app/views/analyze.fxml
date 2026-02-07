@@ -14,7 +14,7 @@
           AnchorPane.rightAnchor="80">
 
         <!-- Titre -->
-        <Label text="🔎 Analyse du mot de passe" styleClass="page-title"/>
+        <Label text="🔎 Vérificateur de mot de passe" styleClass="page-title"/>
 
         <!-- Champ mot de passe -->
         <VBox spacing="5">

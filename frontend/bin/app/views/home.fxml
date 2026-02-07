@@ -13,25 +13,25 @@
           AnchorPane.rightAnchor="40">
 
         <VBox spacing="10" alignment="CENTER">
-            <HBox spacing="3" alignment="CENTER_LEFT">
+            <HBox spacing="3" alignment="CENTER">
                 <!-- icone -->
-                <Label text="👋 Bienvenue sur Unbreakable Password App" styleClass="subtitle"/>
+                <Label text="Unbreakable Password App" styleClass="page-title"/>
             </HBox>
             <Label text="Générez et analysez la sécurité de vos mots de passe en toute simplicité" 
                    styleClass="subtitle"/>
         </VBox>
 
 
-        <VBox spacing="10" >
+        <VBox spacing="10"  styleClass="tip-content">
             <Label text="💡 Astuces :"
                    styleClass="tip-label"/>
 
-            <VBox spacing="5" styleClass="tip-content">
-                <Label text="✔ Choisir un mot de passe à 12 caractères minimum"/>
-                <Label text="✔ Inclure des majiscules, minuscules, chiffres et symboles "/>
-                <Label text="✔ Utiliser un mot de passe différent pour chaque accès"/>
-                <Label text="✔ Garder ses mots de passe pour soi "/>
-                <Label text="✔ Changer de mot de passe au moindre doute"/>
+            <VBox spacing="5">
+                <Label text="✔ Choisir un mot de passe à 12 caractères minimum."/>
+                <Label text="✔ Inclure des majiscules, minuscules, chiffres et symboles. "/>
+                <Label text="✔ Utiliser un mot de passe différent pour chaque accès."/>
+                <Label text="✔ Garder ses mots de passe pour soi."/>
+                <Label text="✔ Changer de mot de passe au moindre doute."/>
             </VBox>
 
         </VBox>

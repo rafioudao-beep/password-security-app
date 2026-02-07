@@ -36,10 +36,17 @@ public class MainLayoutController {
     // Méthode utilitaire pour charger une vue FXML dans le contentPane
     private void loadView(String path) {
         try {
-            Node view = FXMLLoader.load(getClass().getResource(path));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
+            Node view = loader.load();
             contentPane.getChildren().setAll(view);
 
+            // Donner accès au MainLayoutController aux pages chargées
+            Object controller = loader.getController();
 
+            if (controller instanceof HomeController) {
+                ((HomeController) controller).setMainLayoutController(this);
+            }
+        
         } catch (IOException e) {
             e.printStackTrace();
         }

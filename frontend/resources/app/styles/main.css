@@ -58,6 +58,13 @@
     -fx-font-style: italic;
 }
 
+/* Texte des mots de passe ou générés */
+.password-field {
+    /* -fx-font-family: "Source Code Pro";
+    -fx-letter-spacing: 1px;  */
+}
+
+
 .tip-label {
     -fx-font-size: 15px;
     -fx-text-fill: #555;
@@ -89,3 +96,15 @@
 .home-btn:hover {
     -fx-background-color: linear-gradient(to right, #16a34a, #15803d);
 } */
+
+.progress-bar.faible {
+    -fx-accent: #e53935; 
+}
+
+.progress-bar.moyen {
+    -fx-accent: #ffb300; 
+}
+
+.progress-bar.fort {
+    -fx-accent: #4caf50; 
+}

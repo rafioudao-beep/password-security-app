@@ -22,7 +22,7 @@
             <Label text="Entrez votre mot de passe :" />
             <HBox spacing="5">
                 <TextField fx:id="passwordField" promptText="Password..."/>
-                <Button text="Analyser" onAction="#analyzePassword"/>
+                <Button text="Analyser" onAction="#analyzePassword" fx:id="analyzeButton"/>
             </HBox>  
 
             <Label fx:id="errorLabel" styleClass="error-label"/>

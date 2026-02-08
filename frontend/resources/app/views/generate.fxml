@@ -31,7 +31,8 @@
                 <TextField fx:id="passwordField"
                            editable="false"
                            prefWidth="200"
-                           promptText="Password..."/>
+                           promptText="Password..."
+                           styleClass="password-field"/>
                 <Button text="📋" fx:id="copyButton"/>
             </HBox>
             <Button text="Générer" 

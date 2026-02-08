@@ -1,7 +1,11 @@
 package app.controllers;
 
+import app.services.ApiClient;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import app.utils.JsonParsing;
+import static app.utils.StyleSetter.*;
 
 public class AnalyzeController {
 
@@ -9,60 +13,94 @@ public class AnalyzeController {
     @FXML private ProgressBar strengthBar;
     @FXML private Label strengthLabel;
     @FXML private Label errorLabel;
+    @FXML private Button analyzeButton;
     //@FXML private TextArea tipsArea;
 
-    // @FXML
-    // public void initialize() {
-    //     // Mise à jour en temps réel de la force du mot de passe
-    //     passwordField.textProperty().addListener((obs, oldText, newText) -> {
-    //         updateStrength(newText);
-    //     });
-    // }
 
     @FXML
     private void analyzePassword() {
         String password = passwordField.getText();
         
         if (password.isEmpty()) {
-            errorLabel.setText("❌ Veuillez entrer un mot de passe à analyser.");
+            setErrorStyle(errorLabel, "❌ Veuillez entrer un mot de passe à analyser.");
             strengthBar.setProgress(0);
             strengthLabel.setText("");
             return;
         }
 
-        try {
+        // Désactiver le bouton pendant la requête API
+        analyzeButton.setDisable(true);
 
-            // TEMPORAIRE : plus tard on appellera l'API Flask pour une analyse approfondie
+        // État de chargement
+        setLoadingStyle(errorLabel, "⏳ Analyse en cours...");
+        strengthBar.setProgress(-1); // indéterminé
+        strengthLabel.setText("");
 
-        } catch (Exception e) {
-            // tipsArea.setText("❌ Erreur lors de l'analyse du mot de passe.");
-            // e.printStackTrace();
-        }
 
+        new Thread(() -> {
+            try {
+                String json = ApiClient.analyzePassword(password);
+
+                // Extraction du score et du niveau depuis le JSON
+                int score = JsonParsing.extractScore(json); 
+                String level = JsonParsing.extractLevel(json).toLowerCase();  
+                
+            
+                if (score == -1 || level.equals("Inconnu")) {
+                    setErrorStyle(errorLabel, "❌ Réponse invalide de l'API");
+                    strengthBar.setProgress(0);
+                    strengthLabel.setText("");
+                    analyzeButton.setDisable(false);
+                    return;
+                }
+
+                Platform.runLater(() -> {
+
+                    switch (level) {
+                        case "faible":
+                            strengthBar.setProgress(1 / 3.0);
+                            strengthBar.setStyle("-fx-accent: #e53935;");
+                            strengthLabel.setText("Faible");
+                            errorLabel.setText("");
+                            break;
+
+                        case "moyen":
+                            strengthBar.setProgress(2 / 3.0);
+                            strengthBar.setStyle("-fx-accent: #ffb300;");
+                            strengthLabel.setText("Moyen");
+                            errorLabel.setText("");
+                            break;
+
+                        case "fort":
+                            strengthBar.setProgress(1.0);
+                            strengthBar.setStyle("-fx-accent: #4caf50;");
+                            strengthLabel.setText("Fort");
+                            errorLabel.setText("");
+                            break;
+
+                        default:
+                            strengthBar.setProgress(0);
+                            strengthBar.setStyle("");
+                            strengthLabel.setText("Inconnu");
+                            break;
+                    }
+
+                    errorLabel.setText("");
+                    analyzeButton.setDisable(false); // Réactiver le bouton après l'analyse
+
+                });
+
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    setErrorStyle(errorLabel, "❌ Impossible de joindre l'API Flask");
+                    strengthBar.setProgress(0);
+                    strengthLabel.setText("");
+                    analyzeButton.setDisable(false);
+                });
+                e.printStackTrace();
+            }
+        }).start();
     }
 
-    // private void updateStrength(String password) {
-    //     int score = 0;
-
-    //     if (password.length() >= 8) score += 1;
-    //     if (password.matches(".*[A-Z].*")) score += 1;
-    //     if (password.matches(".*[a-z].*")) score += 1;
-    //     if (password.matches(".*\\d.*")) score += 1;
-    //     if (password.matches(".*[!@#$%^&*()\\-_=+\\[\\]{};:,.<>?].*")) score += 1;
-
-    //     double progress = score / 5.0;
-    //     strengthBar.setProgress(progress);
-
-    //     if (score <= 2) {
-    //         strengthLabel.setText("Faible");
-    //         tipsLabel.setText("Utilisez au moins 8 caractères, mélangez majuscules, minuscules, chiffres et symboles.");
-    //     } else if (score == 3 || score == 4) {
-    //         strengthLabel.setText("Moyen");
-    //         tipsLabel.setText("Vous pouvez encore renforcer votre mot de passe.");
-    //     } else {
-    //         strengthLabel.setText("Fort");
-    //         tipsLabel.setText("Super ! Votre mot de passe est robuste.");
-    //     }
-    
 }
 

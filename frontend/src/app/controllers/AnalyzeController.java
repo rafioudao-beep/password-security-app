@@ -1,11 +1,14 @@
 package app.controllers;
 
 import app.services.ApiClient;
+import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 import app.utils.JsonParsing;
 import static app.utils.StyleSetter.*;
+import javafx.util.Duration;
 
 public class AnalyzeController {
 
@@ -14,7 +17,8 @@ public class AnalyzeController {
     @FXML private Label strengthLabel;
     @FXML private Label errorLabel;
     @FXML private Button analyzeButton;
-    //@FXML private TextArea tipsArea;
+    @FXML private VBox tipsContainer;
+    @FXML private VBox tipsCard;
 
 
     @FXML
@@ -88,6 +92,10 @@ public class AnalyzeController {
                     errorLabel.setText("");
                     analyzeButton.setDisable(false); // Réactiver le bouton après l'analyse
 
+                    // recuperer les tips et les afficher
+                    String[] tips = JsonParsing.extractTips(json);
+                    displayTips(tips);
+
                 });
 
             } catch (Exception e) {
@@ -100,6 +108,28 @@ public class AnalyzeController {
                 e.printStackTrace();
             }
         }).start();
+    }
+
+    // Méthode pour afficher les conseils d'amélioration du mot de passe
+    private void displayTips(String[] tips) {
+
+        tipsContainer.getChildren().clear();
+
+        for (String tip : tips) {
+            Label lbl = new Label("✔ " + tip);
+            lbl.getStyleClass().add("tips-label");
+            tipsContainer.getChildren().add(lbl);
+        }
+
+        // Affiche la carte avec animation
+        tipsCard.setOpacity(0);
+        tipsCard.setVisible(true);
+
+        FadeTransition ft = new FadeTransition(Duration.millis(500), tipsCard);
+        ft.setFromValue(0);
+        ft.setToValue(1);
+        ft.play();
+
     }
 
 }

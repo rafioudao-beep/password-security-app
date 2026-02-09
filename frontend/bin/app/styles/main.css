@@ -64,7 +64,7 @@
     -fx-letter-spacing: 1px;  */
 }
 
-
+/* tips for home page */
 .tip-label {
     -fx-font-size: 15px;
     -fx-text-fill: #555;
@@ -97,14 +97,21 @@
     -fx-background-color: linear-gradient(to right, #16a34a, #15803d);
 } */
 
-.progress-bar.faible {
-    -fx-accent: #e53935; 
+
+/* tips card after analysis */
+.tips-card {
+    -fx-background-color: #92b6f5;
+    -fx-background-radius: 10;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
 }
 
-.progress-bar.moyen {
-    -fx-accent: #ffb300; 
+.card-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
 }
 
-.progress-bar.fort {
-    -fx-accent: #4caf50; 
+.tips-label {
+    /* -fx-font-size: 14px; */
+    -fx-font-weight: bold;
 }

@@ -36,7 +36,22 @@
 
         </VBox>
     
-
     </VBox>
+
+    <!-- Carte des recommandations -->
+    <VBox fx:id="tipsCard"
+        spacing="10"
+        styleClass="tips-card"
+        AnchorPane.topAnchor="300"
+        AnchorPane.leftAnchor="80"
+        AnchorPane.rightAnchor="80"
+        visible="false">  <!-- invisible au départ -->
+
+        <Label text="💡 Recommandations" styleClass="card-title"/>
+
+        <!-- Conteneur dynamique pour les tips -->
+        <VBox fx:id="tipsContainer" spacing="5"/>
+    </VBox>
+
 
 </AnchorPane>

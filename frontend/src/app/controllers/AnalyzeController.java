@@ -115,6 +115,11 @@ public class AnalyzeController {
 
         tipsContainer.getChildren().clear();
 
+        if (tips == null || tips.length == 0) {
+            tipsCard.setVisible(false);
+            return;
+        }
+
         for (String tip : tips) {
             Label lbl = new Label("✔ " + tip);
             lbl.getStyleClass().add("tips-label");

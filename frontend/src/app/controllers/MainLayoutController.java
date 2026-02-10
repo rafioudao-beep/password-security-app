@@ -6,30 +6,37 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 
 public class MainLayoutController {
 
-    @FXML
-    private StackPane contentPane;
+    @FXML private StackPane contentPane;
+    @FXML private Button homeBtn;
+    @FXML private Button generateBtn;
+    @FXML private Button analyzeBtn;
 
     @FXML
     public void initialize() {
         showHome();         // page par défaut  
+        setActiveButton(homeBtn);      // bouton actif par défaut
     }
 
     @FXML
     public void showHome() {
         loadView("/app/views/home.fxml");
+        setActiveButton(homeBtn);
     }
 
     @FXML
     public void showGenerate() {
         loadView("/app/views/generate.fxml");
+        setActiveButton(generateBtn);
     }
 
     @FXML
     public void showAnalyze() {
         loadView("/app/views/analyze.fxml");
+        setActiveButton(analyzeBtn);
     }
 
 
@@ -50,6 +57,15 @@ public class MainLayoutController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    // Méthode pour gérer l'état actif des boutons du menu selon la page affichée
+    private void setActiveButton(Button activeBtn) {
+        homeBtn.getStyleClass().remove("active");
+        generateBtn.getStyleClass().remove("active");
+        analyzeBtn.getStyleClass().remove("active");
+
+        activeBtn.getStyleClass().add("active");
     }
 
 }

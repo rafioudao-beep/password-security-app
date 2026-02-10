@@ -46,7 +46,7 @@ public class MainApp extends Application {
         );
         Parent root = loader.load();
 
-        Scene scene = new Scene(root, 800, 500);
+        Scene scene = new Scene(root, 1000, 600);
 
         // Ajouter la feuille de style CSS
         scene.getStylesheets().add(

@@ -3,6 +3,7 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -10,17 +11,22 @@
             prefWidth="1000" prefHeight="600">
 
     <left>
-        <VBox fx:id="menuBox" spacing="50" styleClass="menu">
+        <VBox fx:id="menuBox" spacing="70" styleClass="menu">
 
             <VBox spacing="20" alignment="CENTER">
+
+                <VBox.margin>
+                    <Insets top="15"/>
+                </VBox.margin>
+
                 <Label text="🔐 Unbreakable Password" styleClass="menu-title"/>
                 <Separator/>
             </VBox>
 
-            <VBox spacing="20" alignment="CENTER_LEFT" styleClass="menu-section">
-                <Button text="Accueil" onAction="#showHome"/>
-                <Button text="Générer" onAction="#showGenerate"/>
-                <Button text="Analyser" onAction="#showAnalyze"/>
+            <VBox spacing="30" alignment="CENTER_LEFT" styleClass="menu-section">
+                <Button text="Accueil" onAction="#showHome" fx:id="homeBtn"/>
+                <Button text="Générer" onAction="#showGenerate" fx:id="generateBtn"/>
+                <Button text="Analyser" onAction="#showAnalyze" fx:id="analyzeBtn"/>
             </VBox>
 
         </VBox>
@@ -30,7 +36,7 @@
     <center> 
         
         <!-- chargement dynamique des vues avec StackPane --> 
-        <StackPane fx:id="contentPane"/>
+        <StackPane fx:id="contentPane" styleClass="center-pane"/>
 
     </center>
 

@@ -15,7 +15,10 @@ def check_password_strength(password: str) -> dict:
     # Longueur
     length = len(password)
     
-    if length >= 12:
+    if length >= 16:
+        score += 40
+    
+    elif length >= 12:
         score += 30
         
     elif length >= 8:
@@ -59,11 +62,11 @@ def check_password_strength(password: str) -> dict:
     # Pénalités
     if has_repetition(password):
         score -= 20
-        feedback.append("Évitez les répétitions de caractères.")
+        feedback.append("Évitez les répétitions consécutives de caractères (ex: aaaa).")
 
     if has_sequence(password):
         score -= 20
-        feedback.append("Évitez les séquences (ex: 1234, abcd)")
+        feedback.append("Évitez les séquences (ex: 1234, abcd).")
     
     if is_common_password(password):
         score -= 40
@@ -74,9 +77,9 @@ def check_password_strength(password: str) -> dict:
     score = max(0, min(100, score))
     
     # Evaluer la robustesse
-    if score < 40:
+    if score < 50:
         level = "Faible"
-    elif score < 70:
+    elif score < 90:
         level = "Moyen"
     else:
         level = "Fort"

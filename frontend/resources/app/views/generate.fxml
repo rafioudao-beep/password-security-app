@@ -10,35 +10,37 @@
     fx:controller="app.controllers.GenerateController">
 
     <!-- Carte centrale -->
-    <VBox spacing="20" 
+    <VBox spacing="25" 
         styleClass="card"
-        AnchorPane.topAnchor="60" 
+        AnchorPane.topAnchor="80" 
         AnchorPane.leftAnchor="80" 
         AnchorPane.rightAnchor="80">
 
         <!-- Title -->
-        <Label text="🔐 Générateur de mot de passe" styleClass="page-title"/>
+        <VBox alignment="CENTER">
+            <Label text="🔐 Générateur de mot de passe" styleClass="generate-page-title"/>
+        </VBox>
 
         <!-- Saisie de la longueur du mot de passe -->
         <HBox spacing="5">
-            <Label text="Entrer la longueur du mot de passe:" styleClass="text-label"/>
-            <TextField fx:id="lengthField" promptText="Ex: 12" prefWidth="50"/>
+            <Label text="Entrer la longueur du mot de passe :" styleClass="len-label"/>
+            <TextField fx:id="lengthField" promptText="Ex: 12" prefWidth="50" styleClass="len-field"/>
         </HBox>
 
         <!-- Résultat + copier -->
-        <VBox spacing="5">
+        <VBox spacing="8">
             <HBox spacing="5">
                 <TextField fx:id="passwordField"
                            editable="false"
-                           prefWidth="200"
+                           prefWidth="270"
                            promptText="Password..."
                            styleClass="password-field"/>
-                <Button text="📋" fx:id="copyButton"/>
+                <Button text="📋" fx:id="copyButton" styleClass="copy-btn"/>
             </HBox>
             <Button text="Générer" 
                     fx:id="generatebtn" 
                     onAction="#generatePassword" 
-                    styleClass="primary-btn"/>
+                    styleClass="generate-btn"/>
         </VBox>
 
         <!-- Champ de gestion des erreurs -->

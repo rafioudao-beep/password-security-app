@@ -13,6 +13,7 @@ public class GenerateController {
     @FXML private TextField passwordField;
     @FXML private Label errorlabel;
 
+
     @FXML
     private void generatePassword() {
         String lengthText = lengthField.getText();

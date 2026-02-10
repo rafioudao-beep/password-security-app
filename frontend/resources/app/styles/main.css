@@ -67,11 +67,6 @@
     -fx-font-style: italic;
 }
 
-/* Texte des mots de passe ou générés */
-.password-field {
-    /* -fx-font-family: "Source Code Pro";
-    -fx-letter-spacing: 1px;  */
-}
 
 /* tips for home page */
 .tip-label {
@@ -111,6 +106,59 @@
 .home-btn:hover {
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
+}
+
+
+/* Page de génération */
+
+.generate-page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.len-label {
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
+}
+
+.len-field {
+    -fx-background-color: #f6eff1;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 2;
+    -fx-font-style: italic;
+}
+
+.copy-btn {
+    -fx-background-color: linear-gradient(to right, #6356c7, #564aa3);
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+.copy-btn:hover {
+    -fx-background-color: linear-gradient(to right, #564aa3, #382e88);
+}
+
+.password-field {
+    -fx-font-family: "Comic Sans MS", cursive, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f6eff1;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 2;
+}
+
+.generate-btn {
+    -fx-background-color: linear-gradient(to right, #6356c7, #564aa3);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-padding: 5 13;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 4);
+}
+
+.generate-btn:hover {
+    -fx-background-color: linear-gradient(to right, #564aa3, #382e88);
 }
 
 

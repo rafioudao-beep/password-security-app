@@ -24,7 +24,7 @@
 
 .menu .button:hover {
     -fx-background-color: rgba(255, 255, 255, 0.1);
-    /* -fx-text-fill: #1e1e2f; */
+    -fx-cursor: hand;
 }
 
 .menu .button.active {
@@ -62,7 +62,7 @@
 }
 
 .subtitle {
-    -fx-font-size: 15px;
+    -fx-font-size: 17px;
     -fx-text-fill: #555;
     -fx-font-style: italic;
 }
@@ -75,36 +75,43 @@
 
 /* tips for home page */
 .tip-label {
-    -fx-font-size: 15px;
-    -fx-text-fill: #555;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .tip-content .label {
-    -fx-font-size: 13px;
-    -fx-text-fill: #555;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
 }
 
 .tip-content {
     -fx-padding: 15;
-    /* -fx-background-color: rgba(174, 177, 184, 0.92); */
+    -fx-background-color: #c7b9e2; 
     -fx-background-radius: 14;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 4);
 }
 
-/* ===== Boutons accueil ===== */
-/* .home-btn {
-    -fx-background-color: linear-gradient(to right, #22c55e, #16a34a);
+/* Boutons accueil */
+.home-btn {
+    -fx-background-color: linear-gradient(to right, #6356c7, #564aa3);
     -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-padding: 10 18;
-    -fx-background-radius: 10;
+    -fx-font-size: 15px;
+    -fx-background-radius: 8;
+    -fx-padding: 18 10;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 4);
+
+    -fx-scale-x: 1;
+    -fx-scale-y: 1;
+    -fx-transition: all 0.2s ease-in-out;
+
 }
 
 .home-btn:hover {
-    -fx-background-color: linear-gradient(to right, #16a34a, #15803d);
-} */
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
 
 
 /* tips card after analysis */

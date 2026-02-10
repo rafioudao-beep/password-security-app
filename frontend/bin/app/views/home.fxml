@@ -6,23 +6,23 @@
 <AnchorPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="app.controllers.HomeController">
 
-    <VBox spacing="30"
+    <VBox spacing="40"
           styleClass="card"
           AnchorPane.topAnchor="60"
-          AnchorPane.leftAnchor="40"
-          AnchorPane.rightAnchor="40">
+          AnchorPane.leftAnchor="60"
+          AnchorPane.rightAnchor="60">
 
         <VBox spacing="10" alignment="CENTER">
             <HBox spacing="3" alignment="CENTER">
                 <!-- icone -->
-                <Label text="Unbreakable Password App" styleClass="page-title"/>
+                <Label text="👋 Bienvenue sur Unbreakable Password App" styleClass="page-title"/>
             </HBox>
             <Label text="Générez et analysez la sécurité de vos mots de passe en toute simplicité" 
                    styleClass="subtitle"/>
         </VBox>
 
 
-        <VBox spacing="10"  styleClass="tip-content">
+        <VBox spacing="15"  styleClass="tip-content">
             <Label text="💡 Astuces :"
                    styleClass="tip-label"/>
 
@@ -36,7 +36,7 @@
 
         </VBox>
 
-        <HBox spacing="15" alignment="CENTER">
+        <HBox spacing="20" alignment="CENTER">
             <Button text="Générer un mot de passe" onAction="#goToGenerate" styleClass="home-btn"/>  <!--textwrap-->
             <Button text="Analyser un mot de passe" onAction="#goToAnalyze" styleClass="home-btn"/>
         </HBox>

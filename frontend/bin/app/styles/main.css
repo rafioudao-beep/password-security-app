@@ -162,20 +162,88 @@
 }
 
 
+/* Page d'analyse */
+
+/* ProgressBar - conteneur */
+.progress-bar {
+    -fx-pref-height: 12px;
+    -fx-background-radius: 10;
+}
+
+/* Fond de la barre */
+.progress-bar .track {
+    -fx-background-color: #f0e2e6;
+    -fx-background-radius: 10;
+}
+
+/* Barre de progression (par défaut) */
+.progress-bar .bar {
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-background-color: linear-gradient(to right, #3b82f6, #60a5fa); /* bleu */
+}
+
+/* Faible */
+.progress-bar.weak .bar {
+    -fx-background-color: linear-gradient(to right, #ef4444, #f87171); /* rouge */
+}
+
+/* Moyen */
+.progress-bar.medium .bar {
+    -fx-background-color: linear-gradient(to right, #f59e0b, #fbbf24); /* orange */
+}
+
+/* Fort */
+.progress-bar.strong .bar {
+    -fx-background-color: linear-gradient(to right, #22c55e, #4ade80); /* vert */
+}
+
+/* Badge de niveau de robustesse */
+.badge.weak{
+    -fx-background-color: linear-gradient(to right, #ef4444, #f87171);
+    -fx-padding: 5 20;
+    -fx-background-radius: 20;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.badge.medium{
+    -fx-background-color: linear-gradient(to right, #f59e0b, #fbbf24);
+    -fx-padding: 5 20;
+    -fx-background-radius: 20;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.badge.strong{
+    -fx-background-color: linear-gradient(to right, #22c55e, #4ade80);
+    -fx-padding: 5 20;
+    -fx-background-radius: 20;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}   
+
 /* tips card after analysis */
 .tips-card {
-    -fx-background-color: #92b6f5;
+    -fx-background-color: #c7b9e2;
     -fx-background-radius: 10;
     -fx-padding: 15;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
 }
 
 .card-title {
+    -fx-font-style: italic;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .tips-label {
-    /* -fx-font-size: 14px; */
-    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
 }

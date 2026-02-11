@@ -7,31 +7,33 @@
             fx:controller="app.controllers.AnalyzeController">
 
     <!-- Carte centrale -->
-    <VBox spacing="20"
+    <VBox spacing="25"
           styleClass="card"
           AnchorPane.topAnchor="60"
           AnchorPane.leftAnchor="80"
           AnchorPane.rightAnchor="80">
 
         <!-- Titre -->
-        <Label text="🔎 Vérificateur de mot de passe" styleClass="page-title"/>
+        <VBox alignment="CENTER">
+            <Label text="🔎 Vérificateur de mot de passe" styleClass="generate-page-title"/>
+        </VBox>
 
         <!-- Champ mot de passe -->
         <VBox spacing="5">
 
-            <Label text="Entrez votre mot de passe :" />
+            <Label text="Entrez votre mot de passe :" styleClass="len-label" />
             <HBox spacing="5">
-                <TextField fx:id="passwordField" promptText="Password..."/>
-                <Button text="Analyser" onAction="#analyzePassword" fx:id="analyzeButton"/>
+                <TextField fx:id="passwordField" promptText="Password..." prefWidth="270" styleClass="password-field"/>
+                <Button text="Analyser" onAction="#analyzePassword" fx:id="analyzeButton" styleClass="generate-btn"/>
             </HBox>  
 
             <Label fx:id="errorLabel" styleClass="error-label"/>
 
             <!-- Barre de progression -->
-            <Label text="Niveau de robustesse :" />
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <ProgressBar fx:id="strengthBar" prefWidth="150" progress="0"/>
-                <Label fx:id="strengthLabel" />
+            <Label text="Niveau de robustesse :" styleClass="len-label"/>
+            <HBox spacing="50" alignment="CENTER_LEFT">
+                <ProgressBar fx:id="strengthBar" prefWidth="270" progress="0"/>
+                <Label fx:id="strengthLabel" styleClass="badge"/>
             </HBox>
 
         </VBox>
@@ -42,7 +44,7 @@
     <VBox fx:id="tipsCard"
         spacing="10"
         styleClass="tips-card"
-        AnchorPane.topAnchor="300"
+        AnchorPane.topAnchor="350"
         AnchorPane.leftAnchor="80"
         AnchorPane.rightAnchor="80"
         visible="false">  <!-- invisible au départ -->

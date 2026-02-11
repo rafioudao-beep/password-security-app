@@ -29,6 +29,7 @@ public class AnalyzeController {
             setErrorStyle(errorLabel, "❌ Veuillez entrer un mot de passe à analyser.");
             strengthBar.setProgress(0);
             strengthLabel.setText("");
+            strengthLabel.getStyleClass().removeAll("weak", "medium", "strong");
             return;
         }
 
@@ -37,7 +38,6 @@ public class AnalyzeController {
 
         // État de chargement
         setLoadingStyle(errorLabel, "⏳ Analyse en cours...");
-        strengthBar.setProgress(-1); // indéterminé
         strengthLabel.setText("");
 
 
@@ -52,8 +52,9 @@ public class AnalyzeController {
             
                 if (score == -1 || level.equals("Inconnu")) {
                     setErrorStyle(errorLabel, "❌ Réponse invalide de l'API");
-                    strengthBar.setProgress(0);
+                    animateProgress(0, strengthBar);
                     strengthLabel.setText("");
+                    strengthLabel.getStyleClass().removeAll("weak", "medium", "strong");
                     analyzeButton.setDisable(false);
                     return;
                 }
@@ -62,32 +63,31 @@ public class AnalyzeController {
 
                     switch (level) {
                         case "faible":
-                            strengthBar.setProgress(1 / 3.0);
-                            strengthBar.setStyle("-fx-accent: #e53935;");
+                            animateProgress(1 / 3.0, strengthBar);
                             strengthLabel.setText("Faible");
                             errorLabel.setText("");
                             break;
 
                         case "moyen":
-                            strengthBar.setProgress(2 / 3.0);
-                            strengthBar.setStyle("-fx-accent: #ffb300;");
+                            animateProgress(2 / 3.0, strengthBar);
                             strengthLabel.setText("Moyen");
                             errorLabel.setText("");
                             break;
 
                         case "fort":
-                            strengthBar.setProgress(1.0);
-                            strengthBar.setStyle("-fx-accent: #4caf50;");
+                            animateProgress(1.0, strengthBar);
                             strengthLabel.setText("Fort");
                             errorLabel.setText("");
                             break;
 
                         default:
-                            strengthBar.setProgress(0);
-                            strengthBar.setStyle("");
-                            strengthLabel.setText("Inconnu");
-                            break;
+                            // animateProgress(0, strengthBar);;
+                            // strengthLabel.setText("Inconnu");
+                            // break;
                     }
+
+                    setStrengthStyle(level, strengthBar);
+                    setBadgeStyle(level, strengthLabel);
 
                     errorLabel.setText("");
                     analyzeButton.setDisable(false); // Réactiver le bouton après l'analyse
@@ -130,7 +130,7 @@ public class AnalyzeController {
         tipsCard.setOpacity(0);
         tipsCard.setVisible(true);
 
-        FadeTransition ft = new FadeTransition(Duration.millis(500), tipsCard);
+        FadeTransition ft = new FadeTransition(Duration.millis(800), tipsCard);
         ft.setFromValue(0);
         ft.setToValue(1);
         ft.play();

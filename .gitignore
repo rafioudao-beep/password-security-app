@@ -2,3 +2,8 @@ backend/venv/
 .env
 *.pyc
 __pycache__/
+frontend/bin/
+frontend/.vscode/
+.vscode/
+*.log
+*.class

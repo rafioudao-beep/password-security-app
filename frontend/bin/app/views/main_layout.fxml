@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Layout principal (menu fixe + contenu) -->
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controllers.MainLayoutController"
+            prefWidth="1000" prefHeight="600">
+
+    <left>
+        <VBox fx:id="menuBox" spacing="70" styleClass="menu">
+
+            <VBox spacing="20" alignment="CENTER">
+
+                <VBox.margin>
+                    <Insets top="15"/>
+                </VBox.margin>
+
+                <Label text="🔐 Unbreakable Password" styleClass="menu-title"/>
+                <Separator/>
+            </VBox>
+
+            <VBox spacing="30" alignment="CENTER_LEFT" styleClass="menu-section">
+                <Button text="Accueil" onAction="#showHome" fx:id="homeBtn"/>
+                <Button text="Générer" onAction="#showGenerate" fx:id="generateBtn"/>
+                <Button text="Analyser" onAction="#showAnalyze" fx:id="analyzeBtn"/>
+            </VBox>
+
+        </VBox>
+    </left>
+
+     <!-- Zone centrale avec image de fond fixe -->
+    <center> 
+        
+        <!-- chargement dynamique des vues avec StackPane --> 
+        <StackPane fx:id="contentPane" styleClass="center-pane"/>
+
+    </center>
+
+</BorderPane>
+
+

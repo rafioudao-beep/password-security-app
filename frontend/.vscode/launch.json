@@ -6,7 +6,7 @@
       "name": "Run JavaFX App",
       "request": "launch",
       "mainClass": "app.MainApp",
-      "vmArgs": "--module-path \"c:\\javafx\\javafx-sdk-17.0.18\\lib; c:\\javafx\\libs\" --add-modules javafx.controls,javafx.fxml"
+      "vmArgs": "--module-path \"c:\\javafx\\javafx-sdk-17.0.18\\lib\" --add-modules javafx.controls,javafx.fxml"
     }
   ]
 }

@@ -18,10 +18,3 @@ def generate_password(length=12):
         
     return password
 
-
-
-for _ in range(5):
-    print(generate_password(16))
-    
-for _ in range(5):
-    print(generate_password(12))

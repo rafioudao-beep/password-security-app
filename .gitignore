@@ -18,3 +18,4 @@ frontend/lib/
 *.tmp
 .DS_Store
 Thumbs.db
+/target/

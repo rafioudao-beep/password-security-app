@@ -62,6 +62,7 @@ cd frontend
 ./mvnw verify                            # tests unitaires et tests d'interface
 ```
 
+Les tests demandent un JDK 21 ou plus récent ; le code reste compilé pour Java 17.
 Les tests d'interface tournent sans écran (TestFX et Monocle) et enregistrent une capture de chaque écran
 dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque exécution.
 

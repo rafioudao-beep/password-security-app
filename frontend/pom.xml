@@ -52,6 +52,7 @@
             <version>4.0.18</version>
             <scope>test</scope>
         </dependency>
+        <!-- Monocle 21 is built for Java 21: tests need JDK 21+, main code stays on release 17. -->
         <dependency>
             <groupId>org.testfx</groupId>
             <artifactId>openjfx-monocle</artifactId>

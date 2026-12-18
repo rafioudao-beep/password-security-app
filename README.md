@@ -1,129 +1,99 @@
 # Password Security App
 
-Application client-serveur pour :
-- Générer des mots de passe forts et complexes
-- Vérifier la robustesse d'un mot de passe
-- Fournir des conseils de sécurité
+[![CI](https://github.com/rafioudao-beep/password-security-app/actions/workflows/ci.yml/badge.svg)](https://github.com/rafioudao-beep/password-security-app/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-## Architecture
-
-### Backend (Python/Flask)
-- **Point d'entrée**: `backend/app/main.py`
-- **Services**:
-  - `backend/app/services/generator.py` - Génération de mots de passe
-  - `backend/app/services/analyzer.py` - Analyse de robustesse
-- **Utilitaires**: `backend/app/utils/passwd_checker.py`
-- **Dépendances**: `backend/requirements.txt`
-
-### Frontend (Java/JavaFX)
-- **Application principale**: `frontend/src/app/MainApp.java`
-- **Contrôleurs MVC**: `frontend/src/app/controllers/`
-- **Services API**: `frontend/src/app/services/ApiClient.java`
-- **Vues FXML**: `frontend/resources/app/views/`
-- **Styles CSS**: `frontend/resources/app/styles/main.css`
-- **Bibliothèques**: JavaFX 17.0.18
+Application de bureau pour générer des mots de passe robustes et analyser ceux que l'on utilise déjà.
+Une interface JavaFX dialogue avec une API Python/Flask qui tourne en local.
 
 ## Fonctionnalités
 
-### Génération de mots de passe
-- Longueur configurable (12 à 32 caractères dans l'interface, 8 à 128 via l'API)
-- Au moins une minuscule, une majuscule, un chiffre et un caractère spécial
-- Tirage cryptographiquement sûr (module `secrets`)
+### Génération
+- Longueur configurable : 12 à 32 caractères dans l'interface, 8 à 128 via l'API.
+- Au moins une minuscule, une majuscule, un chiffre et un caractère spécial.
+- Tirage cryptographiquement sûr avec le module `secrets`.
 
-### Analyse de robustesse
-- Vérification contre les mots de passe communs
-- Évaluation de la complexité
-- Conseils d'amélioration
+### Analyse
+- Score sur 100 et niveau : Faible, Moyen ou Fort.
+- Détection des mots de passe courants, des répétitions (`aaaa`) et des suites (`1234`, `abcd`).
+- Conseils pour renforcer le mot de passe.
 
-### Interface utilisateur
-- Design moderne 
-- Navigation intuitive
+## Architecture
 
-## Installation
-
-### Backend
-```bash
-cd backend
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt      # Windows : .venv\Scripts\pip
-python -m app.main                             # API sur http://127.0.0.1:5000
+```
+JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)
 ```
 
-Mode debug (développement uniquement) : définir `FLASK_DEBUG=1` avant le lancement.
+| Partie | Technologies | Points d'entrée |
+|---|---|---|
+| Backend | Python 3.12, Flask, uv, ruff, pytest | `backend/app/main.py`, `backend/app/services/` |
+| Frontend | Java 17, JavaFX 21, Maven, Jackson, JUnit, TestFX | `frontend/src/main/java/app/MainApp.java` |
+| Qualité | GitHub Actions | `.github/workflows/ci.yml` |
 
-### Frontend
-Prérequis : JDK 17+ et le SDK JavaFX 17, placé dans `frontend/lib/javafx-sdk-17.0.18/`
-ou indiqué par la variable d'environnement `JAVAFX_LIB`.
+L'API n'écoute que sur `127.0.0.1`, refuse les noms d'hôte non locaux et les requêtes trop volumineuses,
+et n'active le mode debug que si `FLASK_DEBUG=1`.
 
-```powershell
-cd frontend
-./build.ps1    # compile, copie les ressources et lance l'application
-```
+## Lancer l'application
 
-L'API doit tourner avant de lancer l'interface.
+Prérequis : [uv](https://docs.astral.sh/uv/) et un JDK 17 ou plus récent. Maven et JavaFX sont téléchargés
+automatiquement par le Maven Wrapper.
+
+1. Démarrer l'API :
+   ```bash
+   cd backend
+   uv sync
+   uv run python -m app.main
+   ```
+2. Dans un second terminal, lancer l'interface :
+   ```bash
+   cd frontend
+   ./mvnw javafx:run        # Windows : mvnw.cmd javafx:run
+   ```
 
 ## Tests
 
 ```bash
 cd backend
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest
+uv run ruff check . && uv run pytest     # lint, tests et couverture
 ```
 
-## API Endpoints
+```bash
+cd frontend
+./mvnw verify                            # tests unitaires et tests d'interface
+```
 
-### Génération
-- **POST** `/generate`
-- **Body**: `{ "length": 16 }` (entier entre 8 et 128, 16 par défaut)
-- **Response**: `{ "password": "generated_password" }`
+Les tests d'interface tournent sans écran (TestFX et Monocle) et enregistrent une capture de chaque écran
+dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque exécution.
 
-### Analyse
-- **POST** `/analyze`
-- **Body**: `{ "password": "password_to_check" }` (1 à 256 caractères)
-- **Response**: `{ "score": 0-100, "level": "Faible" | "Moyen" | "Fort", "feedback": ["conseil", ...] }`
+## API
 
-### Erreurs
-Une entrée invalide renvoie le code **400** et `{ "error": "message" }`.
+| Méthode et route | Corps | Réponse |
+|---|---|---|
+| `POST /generate` | `{"length": 16}` : entier de 8 à 128, 16 par défaut | `{"password": "..."}` |
+| `POST /analyze` | `{"password": "..."}` : 1 à 256 caractères | `{"score": 0-100, "level": "Faible" \| "Moyen" \| "Fort", "feedback": ["..."]}` |
 
-## Technologies
+Une entrée invalide renvoie le code `400` et `{"error": "message"}`.
 
-- **Backend**: Python 3, Flask
-- **Frontend**: Java 17, JavaFX 17, FXML, CSS
-- **Communication**: API REST JSON
-- **Tests**: pytest
-
-## Structure des fichiers
+## Structure
 
 ```
-password_security_app/
+password-security-app/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── services/
-│   │   │   ├── generator.py
-│   │   │   └── analyzer.py
-│   │   └── utils/
-│   │       └── passwd_checker.py
+│   │   ├── main.py            # routes et validation des entrées
+│   │   ├── services/          # génération et analyse
+│   │   ├── utils/             # détection des motifs faibles
+│   │   └── data/              # liste de mots de passe courants
 │   ├── tests/
-│   ├── requirements.txt
-│   └── requirements-dev.txt
+│   └── pyproject.toml
 ├── frontend/
-│   ├── src/app/
-│   │   ├── MainApp.java
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   └── utils/
-│   ├── resources/app/
-│   │   ├── views/
-│   │   ├── styles/
-│   │   └── images/
-│   └── lib/
-└── README.md
+│   ├── src/main/java/app/     # application, contrôleurs, client API
+│   ├── src/main/resources/app/  # vues FXML, styles CSS
+│   ├── src/test/java/app/     # tests unitaires et d'interface
+│   └── pom.xml
+└── .github/workflows/ci.yml
 ```
 
-## Notes
+## Licence
 
-- L'application utilise une architecture client-serveur
-- Communication via API REST JSON
-- Interface moderne 
-- Support des mots de passe complexes et sécurisés
+Distribué sous licence MIT. Voir [LICENSE](LICENSE).

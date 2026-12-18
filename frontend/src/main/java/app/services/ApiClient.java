@@ -4,6 +4,7 @@ import app.services.dto.AnalyzeResponse;
 import app.services.dto.ErrorResponse;
 import app.services.dto.GenerateResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
@@ -19,7 +20,12 @@ public final class ApiClient {
 
     private static final String DEFAULT_URL = "http://127.0.0.1:5000";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String INVALID_RESPONSE = "Réponse invalide de l'API.";
+    // Champs absents ou nuls = réponse invalide (pas de valeur par défaut silencieuse).
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+            .enable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES);
 
     private static volatile ApiClient defaultClient;
 
@@ -84,7 +90,15 @@ public final class ApiClient {
         if (response.statusCode() != 200) {
             throw new ApiException(errorMessage(response));
         }
-        return JSON.readValue(response.body(), type);
+        try {
+            T result = JSON.readValue(response.body(), type);
+            if (result == null) {
+                throw new ApiException(INVALID_RESPONSE);
+            }
+            return result;
+        } catch (JsonProcessingException e) {
+            throw new ApiException(INVALID_RESPONSE);
+        }
     }
 
     private static String errorMessage(HttpResponse<String> response) {

@@ -25,3 +25,7 @@ backend/.venv/
 
 # Maven build output
 frontend/target/
+
+# Python coverage data
+.coverage
+htmlcov/

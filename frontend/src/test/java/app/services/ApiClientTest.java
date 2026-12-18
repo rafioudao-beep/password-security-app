@@ -117,4 +117,23 @@ class ApiClientTest {
 
         assertThatThrownBy(() -> slowClient.analyze("x")).isInstanceOf(HttpTimeoutException.class);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"not json", "null", "{\"level\":\"Fort\",\"feedback\":[]}"})
+    void invalidAnalyzeResponseBecomesInvalidResponseError(String body) {
+        server.createContext("/analyze", ex -> reply(ex, 200, body));
+
+        assertThatThrownBy(() -> client.analyze("x"))
+                .isInstanceOf(ApiClient.ApiException.class)
+                .hasMessage("Réponse invalide de l'API.");
+    }
+
+    @Test
+    void invalidGenerateResponseBecomesInvalidResponseError() {
+        server.createContext("/generate", ex -> reply(ex, 200, "{}"));
+
+        assertThatThrownBy(() -> client.generate(16))
+                .isInstanceOf(ApiClient.ApiException.class)
+                .hasMessage("Réponse invalide de l'API.");
+    }
 }

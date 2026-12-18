@@ -64,6 +64,3 @@ backend/app/data/dictionaries/
     Changes: births summed over all years and both sexes; the
     _PRENOMS_RARES group removed; lowercased, accents, hyphens and
     apostrophes removed; cut to the 10 000 most given names.
-
-backend/app/data/commonpassword.txt
-  List of common passwords written for this project (MIT License).

@@ -4,7 +4,9 @@
 
 import re
 import string
+
 from app.utils.passwd_checker import has_repetition, has_sequence, is_common_password
+
 
 def check_password_strength(password: str) -> dict:
     score = 0
@@ -27,19 +29,19 @@ def check_password_strength(password: str) -> dict:
         feedback.append("Mot de passe trop court.")
 
     # Majuscule
-    if re.search(r'[A-Z]', password):
+    if re.search(r"[A-Z]", password):
         score += 15
     else:
         feedback.append("Au moins une lettre majuscule requise.")
 
     # Minuscule
-    if re.search(r'[a-z]', password):
+    if re.search(r"[a-z]", password):
         score += 15
     else:
         feedback.append("Au moins une lettre minuscule requise.")
 
     # Chiffre
-    if re.search(r'\d', password):
+    if re.search(r"\d", password):
         score += 15
     else:
         feedback.append("Au moins un chiffre requis.")
@@ -74,8 +76,4 @@ def check_password_strength(password: str) -> dict:
     else:
         level = "Fort"
 
-    return {
-        "score": score,
-        "level":  level,
-        "feedback": feedback
-    }
+    return {"score": score, "level": level, "feedback": feedback}

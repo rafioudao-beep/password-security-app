@@ -72,7 +72,9 @@ def test_local_host_headers_are_accepted(client, host):
 
 
 def test_oversized_body_is_rejected(client):
-    res = client.post("/analyze", data='{"password": "' + "a" * 20000 + '"}', content_type="application/json")
+    res = client.post(
+        "/analyze", data='{"password": "' + "a" * 20000 + '"}', content_type="application/json"
+    )
     assert res.status_code == 413
     assert "error" in res.get_json()
 

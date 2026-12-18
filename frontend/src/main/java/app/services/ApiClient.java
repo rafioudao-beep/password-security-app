@@ -1,6 +1,7 @@
 package app.services;
 
 import app.services.dto.AnalyzeResponse;
+import app.services.dto.BreachResponse;
 import app.services.dto.ErrorResponse;
 import app.services.dto.GenerateResponse;
 import app.services.dto.PassphraseOptions;
@@ -19,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Predicate;
 
 /** Client HTTP de l'API locale de génération et d'analyse. */
 public final class ApiClient {
@@ -99,16 +101,31 @@ public final class ApiClient {
      * {@code cancel(true)} interrompt la requête.
      */
     public CompletableFuture<AnalyzeResponse> analyzeAsync(String password) {
+        return postAsync("/api/v2/analyze", password, AnalyzeResponse.class, r -> true);
+    }
+
+    /**
+     * Vérifie si le mot de passe figure dans des fuites connues (le backend n'envoie que
+     * le début de son empreinte SHA-1). Mêmes règles d'erreur et d'annulation que
+     * {@link #analyzeAsync(String)}.
+     */
+    public CompletableFuture<BreachResponse> breachAsync(String password) {
+        return postAsync("/api/v2/breach", password, BreachResponse.class,
+                BreachResponse::isValid);
+    }
+
+    private <T> CompletableFuture<T> postAsync(String path, String password, Class<T> type,
+            Predicate<T> valid) {
         HttpRequest request;
         try {
-            request = jsonRequest("/api/v2/analyze", Map.of("password", password));
+            request = jsonRequest(path, Map.of("password", password));
         } catch (JsonProcessingException e) {
             return CompletableFuture.failedFuture(e);
         }
         CompletableFuture<HttpResponse<String>> sent =
                 http.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         // Futur ordinaire (et non celui du client HTTP) pour que cancel() le marque annulé.
-        CompletableFuture<AnalyzeResponse> result = new CompletableFuture<>();
+        CompletableFuture<T> result = new CompletableFuture<>();
         sent.whenComplete((response, error) -> {
             if (error != null) {
                 result.completeExceptionally(
@@ -117,7 +134,11 @@ public final class ApiClient {
                 return;
             }
             try {
-                result.complete(parse(response, AnalyzeResponse.class));
+                T value = parse(response, type);
+                if (!valid.test(value)) {
+                    throw new ApiException(INVALID_RESPONSE);
+                }
+                result.complete(value);
             } catch (ApiException e) {
                 result.completeExceptionally(e);
             }

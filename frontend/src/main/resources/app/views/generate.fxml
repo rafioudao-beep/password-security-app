@@ -68,7 +68,7 @@
             </HBox>
             <Label fx:id="clipboardLabel" styleClass="hint-label"/>
             <Label fx:id="entropyLabel" styleClass="entropy-label"/>
-            <Label text="Plus l'entropie est élevée, plus le mot de passe est long à deviner."
+            <Label text="Entropie exacte du tirage aléatoire. L'écran Analyser donne une autre mesure : il estime le nombre d'essais d'un attaquant qui ne sait pas comment le mot de passe a été créé."
                    styleClass="hint-label" wrapText="true"/>
         </VBox>
 

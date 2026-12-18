@@ -203,58 +203,61 @@
     -fx-background-radius: 10;
 }
 
-/* Barre de progression (par défaut) */
-.progress-bar .bar {
-    -fx-background-insets: 0;
-    -fx-background-radius: 10;
-    -fx-background-color: linear-gradient(to right, #3b82f6, #60a5fa); /* bleu */
+/* Niveau de robustesse : 5 segments, du rouge au vert */
+.strength-segment {
+    -fx-pref-width: 56;
+    -fx-pref-height: 12;
+    -fx-background-radius: 6;
+    -fx-background-color: #ddd6e4;
 }
+.strength-segment.filled.level-0 { -fx-background-color: #b91c1c; }
+.strength-segment.filled.level-1 { -fx-background-color: #ea580c; }
+.strength-segment.filled.level-2 { -fx-background-color: #ca8a04; }
+.strength-segment.filled.level-3 { -fx-background-color: #16a34a; }
+.strength-segment.filled.level-4 { -fx-background-color: #15803d; }
 
-/* Faible */
-.progress-bar.weak .bar {
-    -fx-background-color: linear-gradient(to right, #ef4444, #f87171); /* rouge */
-}
-
-/* Moyen */
-.progress-bar.medium .bar {
-    -fx-background-color: linear-gradient(to right, #f59e0b, #fbbf24); /* orange */
-}
-
-/* Fort */
-.progress-bar.strong .bar {
-    -fx-background-color: linear-gradient(to right, #22c55e, #4ade80); /* vert */
-}
-
-/* Badge de niveau de robustesse */
-.badge.weak{
-    -fx-background-color: linear-gradient(to right, #ef4444, #f87171);
+/* Badge de niveau */
+.badge.level-0, .badge.level-1, .badge.level-2, .badge.level-3, .badge.level-4 {
     -fx-padding: 5 20;
     -fx-background-radius: 20;
     -fx-font-size: 15px;
-    -fx-font-style: italic;
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
+.badge.level-0 { -fx-background-color: #b91c1c; }
+.badge.level-1 { -fx-background-color: #c2410c; }
+.badge.level-2 { -fx-background-color: #a16207; }
+.badge.level-3 { -fx-background-color: #15803d; }
+.badge.level-4 { -fx-background-color: #166534; }
 
-.badge.medium{
-    -fx-background-color: linear-gradient(to right, #f59e0b, #fbbf24);
-    -fx-padding: 5 20;
-    -fx-background-radius: 20;
-    -fx-font-size: 15px;
-    -fx-font-style: italic;
-    -fx-font-weight: bold;
-    -fx-text-fill: white;
+.analyze-scroll, .analyze-scroll > .viewport {
+    -fx-background-color: transparent;
 }
 
-.badge.strong{
-    -fx-background-color: linear-gradient(to right, #22c55e, #4ade80);
-    -fx-padding: 5 20;
-    -fx-background-radius: 20;
-    -fx-font-size: 15px;
-    -fx-font-style: italic;
+.crack-time-value {
     -fx-font-weight: bold;
-    -fx-text-fill: white;
-}   
+}
+
+.warning-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.match-row {
+    -fx-font-size: 14px;
+}
+
+/* Mot de passe surligné (affiché seulement en clair) */
+.highlight-flow Text {
+    -fx-font-family: "Consolas", "monospace";
+    -fx-font-size: 16px;
+}
+.match-none { -fx-fill: #333333; }
+.match-dictionary { -fx-fill: #b91c1c; }
+.match-spatial { -fx-fill: #7c3aed; }
+.match-repeat { -fx-fill: #c2410c; }
+.match-sequence { -fx-fill: #0369a1; }
+.match-year, .match-date { -fx-fill: #a16207; }
 
 /* tips card after analysis */
 .tips-card {

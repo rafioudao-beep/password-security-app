@@ -2,10 +2,14 @@ package app.controllers;
 
 import app.services.ApiClient;
 import app.services.dto.AnalyzeResponse;
+import app.services.dto.BreachResponse;
 import app.services.dto.CrackTimes;
 import app.services.dto.PatternMatch;
 import app.utils.MatchHighlighter;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import javafx.animation.FadeTransition;
@@ -14,6 +18,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -28,6 +33,12 @@ public class AnalyzeController {
 
     /** Pause de saisie avant d'envoyer l'analyse. */
     static final Duration ANALYSIS_DELAY = Duration.millis(250);
+    /** Pause de saisie avant la vérification des fuites (jamais à chaque frappe). */
+    static final Duration BREACH_DELAY = Duration.seconds(1);
+    private static final String BREACH_UNAVAILABLE =
+            "Vérification des fuites indisponible : l'analyse locale reste complète.";
+    private static final String[] BREACH_CLASSES =
+            {"breach-found", "breach-ok", "breach-unavailable", "breach-pending"};
     private static final String INVALID_RESPONSE = "❌ Réponse invalide de l'API.";
     private static final String API_DOWN = "❌ Impossible de joindre l'API Flask.";
     private static final String[] LEVEL_CLASSES =
@@ -49,17 +60,27 @@ public class AnalyzeController {
     @FXML private VBox matchesContainer;
     @FXML private Label warningLabel;
     @FXML private VBox tipsContainer;
+    @FXML private CheckBox breachCheckBox;
+    @FXML private Button breachButton;
+    @FXML private Label breachLabel;
 
     private final PauseTransition debounce = new PauseTransition(ANALYSIS_DELAY);
     private CompletableFuture<AnalyzeResponse> pending;
     private long generation;
     private AnalyzeResponse lastResult;
 
+    private final PauseTransition breachDebounce = new PauseTransition(BREACH_DELAY);
+    private CompletableFuture<BreachResponse> breachPending;
+    private long breachGeneration;
+    /** Mot de passe trouvé dans une fuite : son niveau est forcé à « Très faible ». */
+    private String breachFoundFor;
+
     @FXML
     private void initialize() {
         // Les deux champs partagent le même texte ; un seul est visible à la fois.
         visiblePasswordField.textProperty().bindBidirectional(passwordField.textProperty());
         debounce.setOnFinished(event -> analyze(passwordField.getText()));
+        breachDebounce.setOnFinished(event -> checkBreach(passwordField.getText()));
         passwordField.textProperty().addListener((obs, old, text) -> onTextChanged(text));
     }
 
@@ -78,6 +99,15 @@ public class AnalyzeController {
     }
 
     private void onTextChanged(String text) {
+        cancelBreach();
+        breachFoundFor = null;
+        showBreach("", null);
+        breachButton.setDisable(text.isEmpty());
+        if (text.isEmpty()) {
+            breachDebounce.stop();
+        } else if (breachCheckBox.isSelected()) {
+            breachDebounce.playFromStart();
+        }
         cancelPending();
         if (text.isEmpty()) {
             debounce.stop();
@@ -93,6 +123,88 @@ public class AnalyzeController {
         if (pending != null) {
             pending.cancel(true);
             pending = null;
+        }
+    }
+
+    @FXML
+    private void onBreachOptionChanged() {
+        if (breachCheckBox.isSelected()) {
+            if (!passwordField.getText().isEmpty()) {
+                breachDebounce.playFromStart();
+            }
+            return;
+        }
+        breachDebounce.stop();
+        cancelBreach();
+        breachFoundFor = null;
+        showBreach("", null);
+        refreshLevel();
+    }
+
+    @FXML
+    private void checkBreachNow() {
+        breachDebounce.stop();
+        checkBreach(passwordField.getText());
+    }
+
+    private void cancelBreach() {
+        breachGeneration++;
+        if (breachPending != null) {
+            breachPending.cancel(true);
+            breachPending = null;
+        }
+    }
+
+    private void checkBreach(String password) {
+        if (password.isEmpty()) {
+            return;
+        }
+        cancelBreach();
+        long current = breachGeneration;
+        showBreach("Vérification des fuites…", "breach-pending");
+        breachPending = ApiClient.getDefault().breachAsync(password);
+        breachPending.whenComplete((result, error) -> Platform.runLater(() -> {
+            if (current != breachGeneration) {
+                return; // réponse périmée : le texte ou l'option a changé depuis
+            }
+            breachPending = null;
+            if (error != null || BreachResponse.UNAVAILABLE.equals(result.status())) {
+                showBreach(BREACH_UNAVAILABLE, "breach-unavailable");
+            } else if (result.found()) {
+                breachFoundFor = password;
+                showBreach(foundMessage(result.count()), "breach-found");
+                refreshLevel();
+            } else {
+                showBreach("Absent des fuites connues (base Have I Been Pwned).", "breach-ok");
+            }
+        }));
+    }
+
+    static String foundMessage(int count) {
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.FRANCE);
+        symbols.setGroupingSeparator('\u00a0');
+        String number = new DecimalFormat("#,##0", symbols).format(count);
+        return count == 1
+                ? "Trouvé dans 1 fuite connue : ne l'utilisez pas."
+                : "Trouvé dans " + number + " fuites connues : ne l'utilisez pas.";
+    }
+
+    private void showBreach(String text, String styleClass) {
+        breachLabel.setText(text);
+        breachLabel.getStyleClass().removeAll(BREACH_CLASSES);
+        if (styleClass != null) {
+            breachLabel.getStyleClass().add(styleClass);
+        }
+    }
+
+    /** Niveau affiché : « Très faible » si le mot de passe saisi a été trouvé dans une fuite. */
+    private void refreshLevel() {
+        if (breachFoundFor != null && breachFoundFor.equals(passwordField.getText())) {
+            setLevel(0, "Très faible");
+        } else if (lastResult != null) {
+            setLevel(lastResult.score(), lastResult.level());
+        } else {
+            setLevel(-1, "");
         }
     }
 
@@ -125,7 +237,7 @@ public class AnalyzeController {
         errorLabel.setText("");
         lastResult = result;
         lastPassword = password;
-        setLevel(result.score(), result.level());
+        refreshLevel();
         guessesLabel.setText("Nombre d'essais estimé : 10^" + Math.round(result.guessesLog10()));
 
         CrackTimes times = result.crackTimes();
@@ -213,7 +325,7 @@ public class AnalyzeController {
     private void clearResult() {
         lastResult = null;
         lastPassword = "";
-        setLevel(-1, "");
+        refreshLevel();
         guessesLabel.setText("");
         for (Label label : List.of(onlineThrottledLabel, onlineUnthrottledLabel, offlineSlowLabel,
                 offlineFastLabel)) {

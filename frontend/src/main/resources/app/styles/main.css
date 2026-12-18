@@ -277,3 +277,10 @@
     -fx-font-size: 15px;
     -fx-font-style: italic;
 }
+
+/* Vérification des fuites */
+.breach-label { -fx-font-size: 13px; }
+.breach-label.breach-found { -fx-text-fill: #b91c1c; -fx-font-weight: bold; }
+.breach-label.breach-ok { -fx-text-fill: #15803d; }
+.breach-label.breach-unavailable, .breach-label.breach-pending { -fx-text-fill: #555; }
+.breach-label.breach-pending { -fx-font-style: italic; }

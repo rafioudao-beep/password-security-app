@@ -263,4 +263,82 @@ class MainAppUiTest {
         assertThat(robot.lookup((Label l) -> l.getText().startsWith("Entropie exacte du tirage"))
                 .tryQuery()).isPresent();
     }
+
+    static String breach(String status, int count) {
+        return "{\"status\":\"" + status + "\",\"count\":" + count + "}";
+    }
+
+    @Test
+    void foundPasswordForcesVeryWeak(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(4, "Très fort"));
+        api.respond(FakeApi.BREACH, 200, breach("found", 3));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+
+        Label breachLabel = find(robot, "#breachLabel", Label.class);
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> breachLabel.getText().contains("3 fuites connues"));
+        waitUntil(() -> "Très faible".equals(strength.getText()));
+        assertThat(breachLabel.getStyleClass()).contains("breach-found");
+        Thread.sleep(900);
+        UiTestSupport.screenshot(robot, stage, "analyze-breach-found");
+    }
+
+    @Test
+    void breachAnswerBeforeAnalysisStillForcesVeryWeak(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(4, "Très fort"), 2000);
+        api.respond(FakeApi.BREACH, 200, breach("found", 1));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+
+        Label breachLabel = find(robot, "#breachLabel", Label.class);
+        waitUntil(() -> breachLabel.getText().contains("1 fuite connue"));
+        Label guesses = find(robot, "#guessesLabel", Label.class);
+        waitUntil(() -> !guesses.getText().isEmpty()); // l'analyse est arrivée après
+        assertThat(find(robot, "#strengthLabel", Label.class).getText()).isEqualTo("Très faible");
+    }
+
+    @Test
+    void uncheckedOptionSendsNoBreachRequest(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(2, "Moyen"));
+        api.respond(FakeApi.BREACH, 200, breach("not_found", 0));
+        robot.clickOn("#analyzeBtn").clickOn("#breachCheckBox");
+        int before = api.requestCount(FakeApi.BREACH);
+        robot.clickOn("#passwordField").write("x");
+        Thread.sleep(1600);
+        assertThat(api.requestCount(FakeApi.BREACH)).isEqualTo(before);
+
+        robot.clickOn("#breachButton");
+        Label breachLabel = find(robot, "#breachLabel", Label.class);
+        waitUntil(() -> breachLabel.getText().startsWith("Absent des fuites connues"));
+        assertThat(api.requestCount(FakeApi.BREACH)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void staleBreachAnswerIsIgnored(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(3, "Fort"));
+        api.respondWith(FakeApi.BREACH, body -> body.contains("\"abc\"")
+                ? new FakeApi.Reply(200, breach("found", 7), 1500)
+                : new FakeApi.Reply(200, breach("not_found", 0), 0));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("abc");
+        int before = api.requestCount(FakeApi.BREACH);
+        waitUntil(() -> api.requestCount(FakeApi.BREACH) > before);
+        robot.write("d");
+
+        Label breachLabel = find(robot, "#breachLabel", Label.class);
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> breachLabel.getText().startsWith("Absent des fuites connues"));
+        Thread.sleep(1600);
+        assertThat(breachLabel.getText()).startsWith("Absent des fuites connues");
+        assertThat(strength.getText()).isEqualTo("Fort");
+    }
+
+    @Test
+    void unavailableBreachCheckShowsMessage(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(2, "Moyen"));
+        api.respond(FakeApi.BREACH, 200, breach("unavailable", 0));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+
+        Label breachLabel = find(robot, "#breachLabel", Label.class);
+        waitUntil(() -> breachLabel.getText().contains("indisponible"));
+        assertThat(find(robot, "#strengthLabel", Label.class).getText()).isEqualTo("Moyen");
+    }
 }

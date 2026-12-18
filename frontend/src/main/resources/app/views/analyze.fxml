@@ -48,6 +48,21 @@
                 <Label fx:id="strengthLabel" styleClass="badge"/>
             </HBox>
             <Label fx:id="guessesLabel" styleClass="hint-label"/>
+
+            <Separator/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <CheckBox fx:id="breachCheckBox" text="Vérifier les fuites en ligne" selected="true"
+                          onAction="#onBreachOptionChanged">
+                    <tooltip>
+                        <Tooltip wrapText="true" maxWidth="380"
+                                 text="Seuls les 5 premiers caractères de l'empreinte SHA-1 du mot de passe sont envoyés à Have I Been Pwned. La comparaison se fait sur cet ordinateur : le mot de passe ne quitte jamais la machine."/>
+                    </tooltip>
+                </CheckBox>
+                <Button fx:id="breachButton" text="Vérifier" onAction="#checkBreachNow"
+                        styleClass="toggle-btn" disable="true"
+                        accessibleText="Vérifier maintenant si le mot de passe figure dans des fuites connues"/>
+            </HBox>
+            <Label fx:id="breachLabel" styleClass="breach-label" wrapText="true"/>
         </VBox>
 
         <!-- Temps de cassage -->

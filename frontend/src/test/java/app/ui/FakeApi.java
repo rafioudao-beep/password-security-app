@@ -15,6 +15,7 @@ final class FakeApi {
 
     static final String GENERATE = "/api/v2/generate";
     static final String ANALYZE = "/api/v2/analyze";
+    static final String BREACH = "/api/v2/breach";
 
     record Reply(int status, String json, long delayMillis) {
     }
@@ -26,7 +27,7 @@ final class FakeApi {
     FakeApi() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(Executors.newCachedThreadPool());
-        for (String path : new String[] {GENERATE, ANALYZE}) {
+        for (String path : new String[] {GENERATE, ANALYZE, BREACH}) {
             counts.put(path, new AtomicInteger());
             server.createContext(path, exchange -> {
                 counts.get(path).incrementAndGet();

@@ -1,5 +1,6 @@
 package app;
 
+import app.utils.SecureClipboard;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -27,6 +28,12 @@ public class MainApp extends Application {
         stage.setTitle("Password Security App");
         stage.setScene(scene);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        // Ne laisse pas un mot de passe copié dans le presse-papier après la fermeture.
+        SecureClipboard.shared().clearIfUnchanged();
     }
 
     public static void main(String[] args) {

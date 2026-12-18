@@ -3,50 +3,75 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-
-<AnchorPane 
+<AnchorPane
     xmlns:fx="http://javafx.com/fxml"
     xmlns="http://javafx.com/javafx"
     fx:controller="app.controllers.GenerateController">
 
-    <!-- Carte centrale -->
-    <VBox spacing="25" 
+    <VBox spacing="14"
         styleClass="card"
-        AnchorPane.topAnchor="80" 
-        AnchorPane.leftAnchor="80" 
+        AnchorPane.topAnchor="20"
+        AnchorPane.leftAnchor="80"
         AnchorPane.rightAnchor="80">
 
-        <!-- Title -->
         <VBox alignment="CENTER">
             <Label text="🔐 Générateur de mot de passe" styleClass="generate-page-title"/>
         </VBox>
 
-        <!-- Saisie de la longueur du mot de passe -->
-        <HBox spacing="5">
-            <Label text="Entrer la longueur du mot de passe :" styleClass="len-label"/>
-            <TextField fx:id="lengthField" promptText="Ex: 12" prefWidth="50" styleClass="len-field"/>
-        </HBox>
+        <TabPane fx:id="modeTabs" tabClosingPolicy="UNAVAILABLE" styleClass="mode-tabs">
+            <Tab text="Mot de passe">
+                <VBox spacing="10" styleClass="options-box">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Longueur :" styleClass="len-label"/>
+                        <Spinner fx:id="lengthSpinner" prefWidth="80" editable="false"/>
+                    </HBox>
+                    <HBox spacing="18">
+                        <CheckBox fx:id="lowercaseCheck" text="Minuscules" selected="true"/>
+                        <CheckBox fx:id="uppercaseCheck" text="Majuscules" selected="true"/>
+                        <CheckBox fx:id="digitsCheck" text="Chiffres" selected="true"/>
+                        <CheckBox fx:id="symbolsCheck" text="Symboles" selected="true"/>
+                    </HBox>
+                    <CheckBox fx:id="ambiguousCheck"
+                              text="Exclure les caractères ambigus (0 O o 1 l I |)"/>
+                </VBox>
+            </Tab>
+            <Tab text="Phrase de passe">
+                <VBox spacing="10" styleClass="options-box">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Nombre de mots :" styleClass="len-label"/>
+                        <Spinner fx:id="wordsSpinner" prefWidth="80" editable="false"/>
+                        <Label text="Séparateur :" styleClass="len-label"/>
+                        <ChoiceBox fx:id="separatorChoice" prefWidth="130"/>
+                    </HBox>
+                    <HBox spacing="18">
+                        <CheckBox fx:id="capitalizeCheck" text="Majuscule à chaque mot"/>
+                        <CheckBox fx:id="addDigitCheck" text="Ajouter un chiffre"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </TabPane>
 
-        <!-- Résultat + copier -->
-        <VBox spacing="8">
+        <Button text="Générer"
+                fx:id="generatebtn"
+                onAction="#generate"
+                styleClass="generate-btn"/>
+
+        <VBox spacing="6">
             <HBox spacing="5">
                 <TextField fx:id="passwordField"
                            editable="false"
-                           prefWidth="270"
-                           promptText="Password..."
+                           HBox.hgrow="ALWAYS"
+                           promptText="Le résultat s'affiche ici"
                            styleClass="password-field"/>
-                <Button text="📋" fx:id="copyButton" styleClass="copy-btn"/>
+                <Button text="📋" fx:id="copyButton" styleClass="copy-btn" onAction="#copyPassword"
+                        accessibleText="Copier"/>
             </HBox>
-            <Button text="Générer" 
-                    fx:id="generatebtn" 
-                    onAction="#generatePassword" 
-                    styleClass="generate-btn"/>
+            <Label fx:id="clipboardLabel" styleClass="hint-label"/>
+            <Label fx:id="entropyLabel" styleClass="entropy-label"/>
+            <Label text="Plus l'entropie est élevée, plus le mot de passe est long à deviner."
+                   styleClass="hint-label" wrapText="true"/>
         </VBox>
 
-        <!-- Champ de gestion des erreurs -->
-        <Label fx:id="errorlabel"
-                styleClass="error-label"/>
-
-
+        <Label fx:id="errorlabel" styleClass="error-label"/>
     </VBox>
 </AnchorPane>

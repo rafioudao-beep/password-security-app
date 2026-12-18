@@ -28,7 +28,7 @@
 
             <VBox spacing="5">
                 <Label text="✔ Choisir un mot de passe à 12 caractères minimum."/>
-                <Label text="✔ Inclure des majiscules, minuscules, chiffres et symboles. "/>
+                <Label text="✔ Inclure des majuscules, minuscules, chiffres et symboles. "/>
                 <Label text="✔ Utiliser un mot de passe différent pour chaque accès."/>
                 <Label text="✔ Garder ses mots de passe pour soi."/>
                 <Label text="✔ Changer de mot de passe au moindre doute."/>

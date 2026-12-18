@@ -5,7 +5,10 @@ import static org.testfx.util.WaitForAsyncUtils.waitFor;
 
 import java.util.concurrent.TimeUnit;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
@@ -45,7 +48,7 @@ class MainAppUiTest {
     }
 
     private void waitUntil(java.util.concurrent.Callable<Boolean> condition) throws Exception {
-        waitFor(5, TimeUnit.SECONDS, condition);
+        waitFor(10, TimeUnit.SECONDS, condition); // marge pour les machines chargées
     }
 
     @Test
@@ -58,7 +61,7 @@ class MainAppUiTest {
     @Test
     void navigationSwitchesScreens(FxRobot robot) {
         robot.clickOn("#generateBtn");
-        assertThat(robot.lookup("#lengthField").tryQuery()).isPresent();
+        assertThat(robot.lookup("#lengthSpinner").tryQuery()).isPresent();
         UiTestSupport.screenshot(robot, stage, "generate-empty");
 
         robot.clickOn("#analyzeBtn");
@@ -82,22 +85,100 @@ class MainAppUiTest {
 
     @Test
     void generateShowsPasswordUnaltered(FxRobot robot) throws Exception {
-        api.respond("/generate", 200, "{\"password\":\"a{b}\\\"c\\\\d\"}");
-        robot.clickOn("#generateBtn").clickOn("#lengthField").write("16").clickOn("#generatebtn");
+        api.respond("/generate", 200, "{\"password\":\"a{b}\\\"c\\\\d\",\"entropy_bits\":104.87}");
+        robot.clickOn("#generateBtn").clickOn("#generatebtn");
 
         TextField password = find(robot, "#passwordField", TextField.class);
         waitUntil(() -> "a{b}\"c\\d".equals(password.getText()));
+        Label entropy = find(robot, "#entropyLabel", Label.class);
+        waitUntil(() -> "Entropie : 104,9 bits".equals(entropy.getText()));
         UiTestSupport.screenshot(robot, stage, "generate-result");
     }
 
     @Test
     void generateShowsApiErrorMessage(FxRobot robot) throws Exception {
         api.respond("/generate", 400, "{\"error\":\"Message API\"}");
-        robot.clickOn("#generateBtn").clickOn("#lengthField").write("16").clickOn("#generatebtn");
+        robot.clickOn("#generateBtn").clickOn("#generatebtn");
 
         Label error = find(robot, "#errorlabel", Label.class);
         waitUntil(() -> error.getText().contains("Message API"));
         UiTestSupport.screenshot(robot, stage, "generate-error");
+    }
+
+    @Test
+    void generateRequiresOneClass(FxRobot robot) throws Exception {
+        int before = api.requestCount("/generate");
+        robot.clickOn("#generateBtn");
+        for (String box : new String[] {"#lowercaseCheck", "#uppercaseCheck", "#digitsCheck",
+                "#symbolsCheck"}) {
+            robot.clickOn(box);
+        }
+        robot.clickOn("#generatebtn");
+
+        Label error = find(robot, "#errorlabel", Label.class);
+        waitUntil(() -> error.getText().contains("Cochez au moins un type de caractères"));
+        assertThat(api.requestCount("/generate")).isEqualTo(before);
+        UiTestSupport.screenshot(robot, stage, "generate-no-class");
+    }
+
+    @Test
+    void passphraseShownExactly(FxRobot robot) throws Exception {
+        api.respond("/generate", 200,
+                "{\"password\":\"Lune Verger Abri Sol9 Talus\",\"entropy_bits\":68.2}");
+        robot.clickOn("#generateBtn").clickOn("Phrase de passe").clickOn("#generatebtn");
+
+        TextField password = find(robot, "#passwordField", TextField.class);
+        waitUntil(() -> "Lune Verger Abri Sol9 Talus".equals(password.getText()));
+        UiTestSupport.screenshot(robot, stage, "generate-passphrase");
+    }
+
+    @Test
+    void copyShowsCountdown(FxRobot robot) throws Exception {
+        api.respond("/generate", 200, "{\"password\":\"abc\",\"entropy_bits\":10.0}");
+        robot.clickOn("#generateBtn").clickOn("#generatebtn");
+        TextField password = find(robot, "#passwordField", TextField.class);
+        waitUntil(() -> "abc".equals(password.getText()));
+
+        robot.clickOn("#copyButton");
+
+        Label status = find(robot, "#clipboardLabel", Label.class);
+        waitUntil(() -> status.getText().startsWith("Copié. Effacement du presse-papier dans 30 s"));
+        UiTestSupport.screenshot(robot, stage, "generate-copied");
+    }
+
+    @Test
+    void analyzeFieldIsMasked(FxRobot robot) {
+        robot.clickOn("#analyzeBtn");
+        Node field = robot.lookup("#passwordField").query();
+        assertThat(field).isInstanceOf(PasswordField.class);
+        assertThat(robot.lookup("#visiblePasswordField").query().isVisible()).isFalse();
+    }
+
+    @Test
+    void toggleShowsPassword(FxRobot robot) throws Exception {
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("abc");
+        Button toggle = find(robot, "#toggleVisibilityButton", Button.class);
+        TextField visible = find(robot, "#visiblePasswordField", TextField.class);
+
+        robot.clickOn(toggle);
+        waitUntil(visible::isVisible);
+        assertThat(visible.getText()).isEqualTo("abc");
+        assertThat(toggle.getText()).isEqualTo("Masquer");
+        UiTestSupport.screenshot(robot, stage, "analyze-revealed");
+
+        robot.clickOn(toggle);
+        waitUntil(() -> !visible.isVisible());
+        assertThat(toggle.getText()).isEqualTo("Afficher");
+        UiTestSupport.screenshot(robot, stage, "analyze-masked");
+    }
+
+    @Test
+    void spinnersAreNotEditable(FxRobot robot) {
+        robot.clickOn("#generateBtn");
+        assertThat(find(robot, "#lengthSpinner", Spinner.class).isEditable()).isFalse();
+        robot.clickOn("Phrase de passe");
+        assertThat(find(robot, "#wordsSpinner", Spinner.class).isEditable()).isFalse();
+        UiTestSupport.screenshot(robot, stage, "generate-passphrase-tab");
     }
 
     @Test

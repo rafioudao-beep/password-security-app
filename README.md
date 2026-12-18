@@ -9,14 +9,24 @@ Une interface JavaFX dialogue avec une API Python/Flask qui tourne en local.
 ## Fonctionnalités
 
 ### Génération
-- Longueur configurable : 12 à 32 caractères dans l'interface, 8 à 128 via l'API.
-- Au moins une minuscule, une majuscule, un chiffre et un caractère spécial.
+- Mots de passe de 8 à 64 caractères dans l'interface (128 via l'API). On choisit les types de caractères
+  (minuscules, majuscules, chiffres, symboles), chaque type coché apparaît au moins une fois, et on peut
+  exclure les caractères faciles à confondre (`0 O o 1 l I |`).
+- Phrases de passe de 4 à 10 mots français tirés d'une liste de 7 682 mots courants, sans mots grossiers ni choquants,
+  soit environ 12,9 bits par mot.
+  Séparateur au choix, majuscules et chiffre en option.
+- L'entropie exacte du résultat est affichée. Elle compte seulement les mots de passe que le générateur
+  peut produire (ceux qui contiennent chaque type coché) : 104,6 bits pour 16 caractères avec tous les types, 77,4 bits
+  pour 6 mots.
 - Tirage cryptographiquement sûr avec le module `secrets`.
+- Le bouton de copie efface le presse-papier au bout de 30 secondes, et à la fermeture de l'application,
+  s'il contient encore le mot de passe copié. Ce que l'on a copié entre-temps n'est pas touché.
 
 ### Analyse
 - Score sur 100 et niveau : Faible, Moyen ou Fort.
 - Détection des mots de passe courants, des répétitions (`aaaa`) et des suites (`1234`, `abcd`).
 - Conseils pour renforcer le mot de passe.
+- Le mot de passe saisi est masqué ; un bouton permet de l'afficher.
 
 ## Architecture
 
@@ -54,7 +64,7 @@ automatiquement par le Maven Wrapper.
 
 ```bash
 cd backend
-uv run ruff check . && uv run pytest     # lint, tests et couverture
+uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
 ```bash
@@ -70,7 +80,8 @@ dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque ex
 
 | Méthode et route | Corps | Réponse |
 |---|---|---|
-| `POST /generate` | `{"length": 16}` : entier de 8 à 128, 16 par défaut | `{"password": "..."}` |
+| `POST /generate` | Mot de passe : `{"length": 16, "lowercase": true, "uppercase": true, "digits": true, "symbols": true, "exclude_ambiguous": false}` ; tous les champs sont facultatifs, la longueur va de 8 à 128 | `{"password": "...", "entropy_bits": 104.6}` |
+| `POST /generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
 | `POST /analyze` | `{"password": "..."}` : 1 à 256 caractères | `{"score": 0-100, "level": "Faible" \| "Moyen" \| "Fort", "feedback": ["..."]}` |
 
 Une entrée invalide renvoie le code `400` et `{"error": "message"}`.
@@ -84,7 +95,7 @@ password-security-app/
 │   │   ├── main.py            # routes et validation des entrées
 │   │   ├── services/          # génération et analyse
 │   │   ├── utils/             # détection des motifs faibles
-│   │   └── data/              # liste de mots de passe courants
+│   │   └── data/              # mots de passe courants, liste de mots français
 │   ├── tests/
 │   └── pyproject.toml
 ├── frontend/
@@ -98,3 +109,6 @@ password-security-app/
 ## Licence
 
 Distribué sous licence MIT. Voir [LICENSE](LICENSE).
+
+La liste de mots français (`backend/app/data/wordlist_fr.txt`) provient de la base
+[Lexique 3](http://www.lexique.org) et reste sous licence CC BY-SA 4.0. Voir [NOTICE](NOTICE).

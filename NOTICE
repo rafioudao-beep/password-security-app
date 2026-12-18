@@ -1,0 +1,22 @@
+Password Security App
+Copyright (c) 2026 Ambdou Rafiou
+Licensed under the MIT License (see LICENSE).
+
+This project includes third-party data:
+
+backend/app/data/wordlist_fr.txt
+  French word list used to generate passphrases.
+  Source: "Yet Another French Diceware Word List" (yafrdw)
+          https://github.com/ewd340/yafrdw, file words.txt,
+          commit 12dc94691af274813a3dd7500f107135e4036692
+  Derived from the Lexique 3.83 database (B. New, C. Pallier et al.,
+  http://www.lexique.org), distributed under the Creative Commons
+  Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Changes: dice index column removed; only words matching [a-z]{4,9}
+  kept (7 entries removed); 87 vulgar, sexual, insulting or distressing
+  words removed (listed in backend/tests/test_passphrase.py), leaving
+  7 682 words. This file is distributed under CC BY-SA 4.0.
+
+backend/app/data/commonpassword.txt
+  List of common passwords written for this project (MIT License).

@@ -1,6 +1,7 @@
 package app.controllers;
 
 import app.services.ApiClient;
+import app.utils.JsonParsing;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -47,31 +48,32 @@ public class GenerateController {
         passwordField.clear();
 
 
-         // Appel API dans un thread (pour ne pas bloquer l’UI)
-        new Thread(() -> {
+        // Appel API dans un thread (pour ne pas bloquer l'UI)
+        Thread worker = new Thread(() -> {
             try {
                 String json = ApiClient.generatePassword(length);
-
-                // Extraction simple du mot de passe depuis le JSON
-                String password = json
-                        .replace("{", "")
-                        .replace("}", "")
-                        .replace("\"password\":", "")
-                        .replace("\"", "")
-                        .trim();
+                String password = JsonParsing.extractString(json, "password");
 
                 Platform.runLater(() -> {
+                    if (password == null) {
+                        setErrorStyle(errorlabel, "❌ Réponse invalide de l'API.");
+                        return;
+                    }
                     passwordField.setText(password);
                     errorlabel.setText("");
                 });
 
+            } catch (ApiClient.ApiException e) {
+                Platform.runLater(() -> setErrorStyle(errorlabel, "❌ " + e.getMessage()));
             } catch (Exception e) {
-                Platform.runLater(() -> 
+                Platform.runLater(() ->
                     setErrorStyle(errorlabel, "❌ Impossible de joindre l'API Flask.")
                 );
                 e.printStackTrace();
             }
-        }).start();
+        });
+        worker.setDaemon(true); // ne bloque pas la fermeture de l'application
+        worker.start();
 
     }
 

@@ -41,73 +41,73 @@ public class AnalyzeController {
         strengthLabel.setText("");
 
 
-        new Thread(() -> {
+        Thread worker = new Thread(() -> {
             try {
                 String json = ApiClient.analyzePassword(password);
 
-                // Extraction du score et du niveau depuis le JSON
-                int score = JsonParsing.extractScore(json); 
-                String level = JsonParsing.extractLevel(json).toLowerCase();  
-                
-            
-                if (score == -1 || level.equals("Inconnu")) {
-                    setErrorStyle(errorLabel, "❌ Réponse invalide de l'API");
-                    animateProgress(0, strengthBar);
-                    strengthLabel.setText("");
-                    strengthLabel.getStyleClass().removeAll("weak", "medium", "strong");
-                    analyzeButton.setDisable(false);
-                    return;
-                }
+                // Extraction du score, du niveau et des conseils depuis le JSON
+                int score = JsonParsing.extractScore(json);
+                String level = JsonParsing.extractLevel(json).toLowerCase();
+                String[] tips = JsonParsing.extractTips(json);
 
                 Platform.runLater(() -> {
+                    analyzeButton.setDisable(false);
 
                     switch (level) {
                         case "faible":
                             animateProgress(1 / 3.0, strengthBar);
                             strengthLabel.setText("Faible");
-                            errorLabel.setText("");
                             break;
-
                         case "moyen":
                             animateProgress(2 / 3.0, strengthBar);
                             strengthLabel.setText("Moyen");
-                            errorLabel.setText("");
                             break;
-
                         case "fort":
                             animateProgress(1.0, strengthBar);
                             strengthLabel.setText("Fort");
-                            errorLabel.setText("");
                             break;
-
                         default:
-                            // animateProgress(0, strengthBar);;
-                            // strengthLabel.setText("Inconnu");
-                            // break;
+                            showError("❌ Réponse invalide de l'API.");
+                            return;
+                    }
+
+                    if (score < 0) {
+                        showError("❌ Réponse invalide de l'API.");
+                        return;
                     }
 
                     setStrengthStyle(level, strengthBar);
                     setBadgeStyle(level, strengthLabel);
-
                     errorLabel.setText("");
-                    analyzeButton.setDisable(false); // Réactiver le bouton après l'analyse
-
-                    // recuperer les tips et les afficher
-                    String[] tips = JsonParsing.extractTips(json);
                     displayTips(tips);
-
                 });
 
+            } catch (ApiClient.ApiException e) {
+                Platform.runLater(() -> {
+                    analyzeButton.setDisable(false);
+                    showError("❌ " + e.getMessage());
+                });
             } catch (Exception e) {
                 Platform.runLater(() -> {
-                    setErrorStyle(errorLabel, "❌ Impossible de joindre l'API Flask");
-                    strengthBar.setProgress(0);
-                    strengthLabel.setText("");
                     analyzeButton.setDisable(false);
+                    showError("❌ Impossible de joindre l'API Flask.");
                 });
                 e.printStackTrace();
             }
-        }).start();
+        });
+        worker.setDaemon(true); // ne bloque pas la fermeture de l'application
+        worker.start();
+    }
+
+    // Réinitialise l'affichage et montre un message d'erreur (à appeler sur le thread JavaFX)
+    private void showError(String message) {
+        setErrorStyle(errorLabel, message);
+        strengthBar.setProgress(0);
+        strengthBar.getStyleClass().removeAll("weak", "medium", "strong");
+        strengthLabel.setText("");
+        strengthLabel.getStyleClass().removeAll("weak", "medium", "strong");
+        tipsContainer.getChildren().clear();
+        tipsCard.setVisible(false);
     }
 
     // Méthode pour afficher les conseils d'amélioration du mot de passe

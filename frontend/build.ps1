@@ -1,27 +1,28 @@
-# Définir le répertoire courant
+# Compile and launch the JavaFX frontend (the Flask API must be running).
+$ErrorActionPreference = "Stop"
+
+# Work from the script's directory
 $BaseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $BaseDir
 
-# Chemins des dépendances
-$start_line:5
-$LibDir = "$BaseDir\lib"
-$JavaFXLib = "$LibDir\javafx-sdk-17.0.18\lib"
+# JavaFX SDK location (override with the JAVAFX_LIB environment variable)
+$JavaFXLib = if ($env:JAVAFX_LIB) { $env:JAVAFX_LIB } else { "$BaseDir\lib\javafx-sdk-17.0.18\lib" }
+if (-not (Test-Path "$JavaFXLib\javafx.controls.jar")) {
+    Write-Host "JavaFX SDK introuvable dans $JavaFXLib" -ForegroundColor Red
+    exit 1
+}
 
-# Construire le classpath de compilation
-$start_line:13
-$CompileCP = "src"
-
-# Compiler le code Java
+# Compile every Java source file
 Write-Host "Compilation..." -ForegroundColor Cyan
-javac -d bin -cp $CompileCP src/app/**/*.java
+$Sources = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -d bin --module-path "$JavaFXLib" --add-modules javafx.controls,javafx.fxml $Sources
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# Copier les ressources (views, styles, images)
+# Copy resources (views, styles, images)
 Write-Host "Copie des ressources..." -ForegroundColor Cyan
+New-Item -ItemType Directory -Force -Path bin/app | Out-Null
 Copy-Item -Path 'resources/app/*' -Destination 'bin/app/' -Recurse -Force
 
-# Construire le classpath d'exécution
-$start_line:24
-$RuntimeCP = "bin"
-
-# Lancer l'app
+# Launch the application
 Write-Host "Lancement de l'application..." -ForegroundColor Green
-java --module-path "$JavaFXLib" --add-modules javafx.controls,javafx.fxml -cp "$RuntimeCP" app.MainApp
+java --module-path "$JavaFXLib" --add-modules javafx.controls,javafx.fxml -cp bin app.MainApp

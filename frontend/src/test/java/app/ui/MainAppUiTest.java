@@ -341,4 +341,15 @@ class MainAppUiTest {
         waitUntil(() -> breachLabel.getText().contains("indisponible"));
         assertThat(find(robot, "#strengthLabel", Label.class).getText()).isEqualTo("Moyen");
     }
+
+    @Test
+    void securityScreenExplainsKAnonymity(FxRobot robot) throws Exception {
+        robot.clickOn("#securityBtn");
+
+        assertThat(robot.lookup(".label").queryAllAs(Label.class).stream()
+                .anyMatch(l -> l.isVisible() && l.getText().contains("5BAA6"))).isTrue();
+        assertThat(find(robot, "#securityBtn", Node.class).getStyleClass()).contains("active");
+        assertThat(find(robot, "#analyzeBtn", Node.class).getStyleClass()).doesNotContain("active");
+        UiTestSupport.screenshot(robot, stage, "security");
+    }
 }

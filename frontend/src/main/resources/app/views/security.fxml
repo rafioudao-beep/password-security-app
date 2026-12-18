@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Écran «&#160;Sécurité&#160;» : explique les choix de sécurité de l'application. -->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="analyze-scroll">
+
+    <VBox spacing="20">
+        <padding><Insets top="30" right="60" bottom="30" left="60"/></padding>
+
+        <VBox spacing="10" styleClass="card">
+            <Label text="À propos de la sécurité" styleClass="generate-page-title"/>
+            <Label text="Vérification des fuites" styleClass="card-title"/>
+            <Label wrapText="true" styleClass="security-text"
+                   text="L'application vérifie si un mot de passe figure dans les fuites recensées par Have I Been Pwned, sans jamais l'envoyer."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="1. Le mot de passe est haché sur cet ordinateur avec SHA-1 : «&#160;password&#160;» devient 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="2. Seuls les 5 premiers caractères de cette empreinte, 5BAA6, partent sur le réseau."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="3. Le service renvoie toutes les empreintes connues qui commencent par ces 5 caractères : 800 à 1 000 lignes, dont des lignes factices pour que la taille de la réponse ne révèle rien."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="4. L'application cherche la fin de l'empreinte dans cette liste, ici, sans rien renvoyer."/>
+            <Label wrapText="true" styleClass="hint-label"
+                   text="Des centaines de mots de passe partagent le même préfixe : le service ne peut pas savoir lequel a été vérifié. C'est le principe de la k-anonymity. La case «&#160;Vérifier les fuites en ligne&#160;» de l'écran Analyser coupe cet appel."/>
+        </VBox>
+
+        <VBox spacing="10" styleClass="card">
+            <Label text="Entropie du générateur et estimation de l'analyseur" styleClass="card-title"/>
+            <Label wrapText="true" styleClass="security-text"
+                   text="Le générateur connaît sa méthode de tirage : 16 caractères tirés au hasard parmi 94 donnent environ 105 bits d'entropie, une valeur exacte."/>
+            <Label wrapText="true" styleClass="security-text"
+                   text="L'écran Analyser ne sait pas comment le mot de passe a été créé. Il estime le nombre d'essais d'un attaquant qui teste d'abord les mots de passe courants, les mots du dictionnaire, les suites de touches, les répétitions et les dates. Pour un mot de passe vraiment aléatoire, les deux mesures se rejoignent ; pour un mot de passe choisi par une personne, l'estimation est bien plus basse."/>
+        </VBox>
+
+        <VBox spacing="10" styleClass="card">
+            <Label text="Hypothèses des temps de cassage" styleClass="card-title"/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="En ligne, avec limitation : 100 essais par heure, contre un site qui bloque après plusieurs échecs."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="En ligne, sans limitation : 10 essais par seconde."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="Hors ligne, hachage lent : 10 000 essais par seconde, sur une base volée protégée par bcrypt ou Argon2."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="Hors ligne, hachage rapide : 10 milliards d'essais par seconde, sur une base hachée en MD5 ou SHA-1 et attaquée avec des cartes graphiques."/>
+            <Label wrapText="true" styleClass="hint-label"
+                   text="Ce sont des ordres de grandeur : un attaquant réel peut être plus lent ou plus rapide."/>
+        </VBox>
+
+        <VBox spacing="10" styleClass="card">
+            <Label text="Ce qui reste sur cette machine" styleClass="card-title"/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="Le mot de passe saisi n'est jamais enregistré, ni sur le disque ni dans un journal, même en cas d'erreur."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="L'API locale n'écoute que sur 127.0.0.1 et refuse les requêtes adressées à un autre nom d'hôte."/>
+            <Label wrapText="true" styleClass="security-step"
+                   text="Un mot de passe copié est effacé du presse-papier au bout de 30 secondes, s'il s'y trouve encore."/>
+            <Label wrapText="true" styleClass="hint-label"
+                   text="Le modèle de menaces complet, avec ses limites, se trouve dans docs/THREAT_MODEL.md, dans le dépôt du projet."/>
+        </VBox>
+    </VBox>
+</ScrollPane>

@@ -284,3 +284,7 @@
 .breach-label.breach-ok { -fx-text-fill: #15803d; }
 .breach-label.breach-unavailable, .breach-label.breach-pending { -fx-text-fill: #555; }
 .breach-label.breach-pending { -fx-font-style: italic; }
+
+/* Écran Sécurité */
+.security-text { -fx-font-size: 14px; }
+.security-step { -fx-font-size: 13px; -fx-padding: 0 0 0 10; }

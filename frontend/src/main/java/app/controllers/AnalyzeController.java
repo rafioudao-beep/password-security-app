@@ -237,7 +237,6 @@ public class AnalyzeController {
         errorLabel.setText("");
         lastResult = result;
         lastPassword = password;
-        refreshLevel();
         guessesLabel.setText("Nombre d'essais estimé : 10^" + Math.round(result.guessesLog10()));
 
         CrackTimes times = result.crackTimes();
@@ -268,6 +267,8 @@ public class AnalyzeController {
                 || !result.feedback().warning().isEmpty()
                 || !result.feedback().suggestions().isEmpty());
         updateHighlight();
+        // Le niveau en dernier : quand il s'affiche, le reste du résultat est déjà en place.
+        refreshLevel();
     }
 
     private String lastPassword = "";

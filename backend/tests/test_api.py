@@ -114,3 +114,21 @@ def test_generate_rejects_non_bool_flag(client, value):
 def test_generate_rejects_unknown_mode(client):
     res = client.post("/generate", json={"mode": "pin"})
     assert res.status_code == 400
+
+
+def test_generate_passphrase(client):
+    res = client.post("/generate", json={"mode": "passphrase", "words": 5, "separator": " "})
+    data = res.get_json()
+    assert res.status_code == 200
+    assert len(data["password"].split(" ")) == 5
+    assert data["entropy_bits"] == 64.6
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [{"words": 3}, {"words": 11}, {"words": "6"}, {"separator": "/"}, {"capitalize": "x"}],
+)
+def test_generate_passphrase_rejects(client, extra):
+    res = client.post("/generate", json={"mode": "passphrase", **extra})
+    assert res.status_code == 400
+    assert "error" in res.get_json()

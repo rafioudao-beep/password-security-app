@@ -4,11 +4,15 @@ from flask import Flask, jsonify, request
 
 from app.services.analyzer import check_password_strength
 from app.services.generator import entropy_bits, generate_password, password_alphabet
+from app.services.passphrase import SEPARATORS, generate_passphrase, passphrase_entropy_bits
 
 MIN_GENERATED_LENGTH = 8
 MAX_GENERATED_LENGTH = 128
 DEFAULT_GENERATED_LENGTH = 16
 MAX_ANALYZED_LENGTH = 256
+MIN_PASSPHRASE_WORDS = 4
+MAX_PASSPHRASE_WORDS = 10
+DEFAULT_PASSPHRASE_WORDS = 6
 
 app = Flask(__name__)
 # Keep accented characters readable in JSON responses.
@@ -45,8 +49,10 @@ def generate():
         return error("Corps JSON invalide : un objet est attendu.")
 
     mode = data.get("mode", "password")
+    if mode == "passphrase":
+        return generate_passphrase_response(data)
     if mode != "password":
-        return error("'mode' doit valoir 'password'.")
+        return error("'mode' doit valoir 'password' ou 'passphrase'.")
 
     length = data.get("length", DEFAULT_GENERATED_LENGTH)
     # bool is a subclass of int in Python, so exclude it explicitly.
@@ -69,6 +75,31 @@ def generate():
     password = generate_password(length, **options)
     entropy = entropy_bits(len(password_alphabet(**options)), length)
     return jsonify({"password": password, "entropy_bits": round(entropy, 1)})
+
+
+def generate_passphrase_response(data: dict):
+    words = data.get("words", DEFAULT_PASSPHRASE_WORDS)
+    if not isinstance(words, int) or isinstance(words, bool):
+        return error("'words' doit être un nombre entier.")
+    if not MIN_PASSPHRASE_WORDS <= words <= MAX_PASSPHRASE_WORDS:
+        return error(
+            f"'words' doit être compris entre {MIN_PASSPHRASE_WORDS} et {MAX_PASSPHRASE_WORDS}."
+        )
+
+    separator = data.get("separator", "-")
+    if separator not in SEPARATORS:
+        return error("'separator' doit être l'un de : - . _ ou une espace.")
+
+    flags = {}
+    for key in ("capitalize", "add_digit"):
+        value = read_bool(data, key, False)
+        if value is None:
+            return error(f"'{key}' doit être un booléen.")
+        flags[key] = value
+
+    passphrase = generate_passphrase(words, separator=separator, **flags)
+    entropy = passphrase_entropy_bits(words, flags["add_digit"])
+    return jsonify({"password": passphrase, "entropy_bits": round(entropy, 1)})
 
 
 @app.route("/analyze", methods=["POST"])

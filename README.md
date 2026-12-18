@@ -42,8 +42,11 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
 - Conseils tirés des motifs trouvés, par exemple « C'est l'un des 10 mots de passe les plus utilisés. »
 - L'analyse se fait pendant la saisie. Le mot de passe reste masqué ; une fois affiché, les motifs trouvés
   sont surlignés.
-- Les scores ont été comparés à ceux de zxcvbn sur 100 exemples : 91 % d'accord. Les écarts sont
-  expliqués dans [docs/analyzer-validation.md](docs/analyzer-validation.md).
+- Les caractères qui ne forment aucun motif comptent pour 10 essais chacun, comme dans zxcvbn : un
+  attaquant procède par masques (`Aaaaaa99`) et ne parcourt pas tout l'alphabet. Un mot de passe
+  aléatoire de 6 caractères n'est donc jamais jugé fort.
+- Les scores ont été comparés à ceux de zxcvbn sur 100 exemples : ils sont identiques. La méthode est
+  décrite dans [docs/analyzer-validation.md](docs/analyzer-validation.md).
 
 ## Architecture
 

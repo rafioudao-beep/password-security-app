@@ -7,7 +7,6 @@ cheapest sequence of patterns that covers it.
 
 import math
 import re
-import string
 from datetime import date
 
 from app.analysis.keyboard import GRAPH_STATS
@@ -18,14 +17,13 @@ MIN_YEAR_SPACE = 20
 MIN_GUESSES_BEFORE_GROWING_SEQUENCE = 10_000
 MIN_SUBMATCH_GUESSES_SINGLE_CHAR = 10
 MIN_SUBMATCH_GUESSES_MULTI_CHAR = 50
+BRUTEFORCE_CARDINALITY = 10
 MAX_GUESSES = 1e300
 MAX_EXPONENT = 300
 
 START_UPPER = re.compile(r"^[A-Z][^A-Z]+$")
 END_UPPER = re.compile(r"^[^A-Z]+[A-Z]$")
 ALL_UPPER = re.compile(r"^[^a-z]+$")
-
-PUNCTUATION = set(string.punctuation + " ")
 
 
 def _power(base: float, exponent: int) -> float:
@@ -45,22 +43,6 @@ def _factorial(n: int) -> float:
 def _sum_of_combinations(a: int, b: int) -> int:
     """Sum of C(a + b, k) for k = 1..min(a, b)."""
     return sum(math.comb(a + b, k) for k in range(1, min(a, b) + 1))
-
-
-def cardinality(token: str) -> int:
-    lower = upper = digits = symbols = other = False
-    for c in token:
-        if "a" <= c <= "z":
-            lower = True
-        elif "A" <= c <= "Z":
-            upper = True
-        elif "0" <= c <= "9":
-            digits = True
-        elif c in PUNCTUATION:
-            symbols = True
-        else:
-            other = True
-    return 26 * lower + 26 * upper + 10 * digits + 33 * symbols + 100 * other
 
 
 def uppercase_variations(token: str) -> int:
@@ -113,6 +95,14 @@ def _sequence_guesses(match: Match) -> float:
     return base * len(match.token) * abs(match.delta)
 
 
+def _bruteforce_guesses(token: str) -> float:
+    """10 guesses per character, as zxcvbn: a conservative mask-attack estimate."""
+    floor = (
+        MIN_SUBMATCH_GUESSES_SINGLE_CHAR if len(token) == 1 else MIN_SUBMATCH_GUESSES_MULTI_CHAR
+    ) + 1
+    return max(_power(BRUTEFORCE_CARDINALITY, len(token)), floor)
+
+
 def _year_space(year: int) -> int:
     return max(abs(year - REFERENCE_YEAR), MIN_YEAR_SPACE)
 
@@ -120,7 +110,7 @@ def _year_space(year: int) -> int:
 def _raw_guesses(match: Match) -> float:
     pattern = match.pattern
     if pattern == "bruteforce":
-        return _power(cardinality(match.token), len(match.token))
+        return _bruteforce_guesses(match.token)
     if pattern == "dictionary":
         reversed_factor = 2 if match.reversed else 1
         return (
@@ -210,8 +200,11 @@ def most_guessable_match_sequence(password: str, matches: list[Match]) -> tuple[
     return min(guesses, MAX_GUESSES), sequence
 
 
+SCORE_MARGIN = 5  # as zxcvbn: exactly 10^n guesses stays in the lower score
+
+
 def guesses_to_score(guesses: float) -> int:
     for score, threshold in enumerate((1e3, 1e6, 1e8, 1e10)):
-        if guesses < threshold:
+        if guesses < threshold + SCORE_MARGIN:
             return score
     return 4

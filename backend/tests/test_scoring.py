@@ -10,8 +10,17 @@ from app.analysis.scoring import (
 )
 
 
-def test_bruteforce_cardinality():
-    assert estimate_guesses(Match("bruteforce", 0, 3, "aB3!"), 4) == 95**4
+def test_bruteforce_counts_ten_guesses_per_character():
+    # Conservative, as zxcvbn: attackers use masks, not the full alphabet.
+    assert estimate_guesses(Match("bruteforce", 0, 3, "aB3!"), 4) == 10**4
+    assert estimate_guesses(Match("bruteforce", 0, 0, "k"), 1) == 11
+    assert estimate_guesses(Match("bruteforce", 0, 1, "k9"), 2) == 100
+
+
+def test_short_random_password_is_not_strong():
+    from app.analysis import analyze
+
+    assert analyze("k9#Lp2")["score"] <= 2
 
 
 def test_dictionary_variations():
@@ -72,6 +81,19 @@ def test_empty_password():
     assert most_guessable_match_sequence("", []) == (1, [])
 
 
-@pytest.mark.parametrize("g, score", [(999, 0), (1e3, 1), (1e6, 2), (1e8, 3), (1e10, 4)])
+# zxcvbn adds a margin of 5 so that exactly 10^n guesses stays in the lower score.
+@pytest.mark.parametrize(
+    "g, score",
+    [
+        (999, 0),
+        (1e3, 0),
+        (1e3 + 5, 1),
+        (1e6, 1),
+        (1e6 + 5, 2),
+        (1e8 + 5, 3),
+        (1e10, 3),
+        (1e10 + 5, 4),
+    ],
+)
 def test_score_thresholds(g, score):
     assert guesses_to_score(g) == score

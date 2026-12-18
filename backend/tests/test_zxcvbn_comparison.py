@@ -14,7 +14,7 @@ def load_samples() -> list[str]:
     return [line for line in lines if line and not line.startswith("#")]
 
 
-def test_scores_agree_with_zxcvbn_on_80_percent():
+def test_scores_agree_with_zxcvbn_on_95_percent():
     samples = load_samples()
     assert len(samples) >= 100
     diffs = []
@@ -23,4 +23,4 @@ def test_scores_agree_with_zxcvbn_on_80_percent():
         if ours != ref:
             diffs.append((pw, ours, ref))
     agreement = 1 - len(diffs) / len(samples)
-    assert agreement >= 0.80, "\n".join(f"{pw!r}: ours={o} zxcvbn={r}" for pw, o, r in diffs)
+    assert agreement >= 0.95, "\n".join(f"{pw!r}: ours={o} zxcvbn={r}" for pw, o, r in diffs)

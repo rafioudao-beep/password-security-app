@@ -7,6 +7,8 @@ module logs or stores the password, its hash or the prefix.
 """
 
 import hashlib
+import http.client
+import re
 import urllib.request
 from collections.abc import Callable
 
@@ -17,6 +19,7 @@ USER_AGENT = "password-security-app"
 PREFIX_LENGTH = 5
 
 UNAVAILABLE = {"status": "unavailable", "count": 0}
+SUFFIX_PATTERN = re.compile(r"[0-9A-F]{35}")
 
 
 def fetch_range(prefix: str) -> str:
@@ -38,16 +41,26 @@ def check_breach(password: str, fetch: Callable[[str], str] | None = None) -> di
     prefix, suffix = digest[:PREFIX_LENGTH], digest[PREFIX_LENGTH:]
     try:
         text = (fetch or fetch_range)(prefix)
+        found = 0
+        valid_lines = 0
         for line in text.splitlines():
             if not line.strip():
                 continue
             candidate, separator, count = line.partition(":")
-            if not separator:
-                return dict(UNAVAILABLE)
+            candidate = candidate.strip().upper()
+            if not separator or not SUFFIX_PATTERN.fullmatch(candidate):
+                return dict(UNAVAILABLE)  # not a Pwned Passwords answer (proxy, portal...)
             occurrences = int(count)
+            valid_lines += 1
             # Padding entries have a count of 0: they are not leaks.
-            if candidate.strip().upper() == suffix and occurrences > 0:
-                return {"status": "found", "count": occurrences}
-    except (OSError, ValueError):
+            if candidate == suffix and occurrences > 0:
+                found = occurrences
+    # http.client errors (truncated or malformed answers) are not OSError subclasses.
+    except (OSError, ValueError, http.client.HTTPException):
         return dict(UNAVAILABLE)
+    if valid_lines == 0:
+        # A padded answer always has hundreds of lines: an empty one proves nothing.
+        return dict(UNAVAILABLE)
+    if found:
+        return {"status": "found", "count": found}
     return {"status": "not_found", "count": 0}

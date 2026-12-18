@@ -1,3 +1,4 @@
+import http.client
 import ssl
 import urllib.error
 import urllib.request
@@ -34,7 +35,8 @@ def test_only_prefix_is_sent():
 
 
 def test_found_returns_count():
-    result = breach.check_breach("password", fake(body("00:1", f"{SUFFIX}:9545824")))
+    other = "0018A45C4D1DEF81644B54AB7F969B88D65:1"
+    result = breach.check_breach("password", fake(body(other, f"{SUFFIX}:9545824")))
     assert result == {"status": "found", "count": 9545824}
 
 
@@ -68,8 +70,14 @@ def raising(exc):
         raising(urllib.error.HTTPError("https://example.invalid", 503, "x", None, None)),
         raising(ssl.SSLError()),
         raising(ValueError("too big")),
+        raising(http.client.IncompleteRead(b"")),
+        raising(http.client.BadStatusLine("x")),
         fake("garbage"),
         fake("ABC:notanumber"),
+        fake(""),
+        fake("\r\n\r\n"),
+        fake("ok:1"),
+        fake("ZZ18A45C4D1DEF81644B54AB7F969B88D65:1"),
     ],
 )
 def test_failures_are_unavailable(fetch):

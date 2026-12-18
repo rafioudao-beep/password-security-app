@@ -1,3 +1,4 @@
+import itertools
 import math
 import secrets
 import string
@@ -49,6 +50,39 @@ def password_alphabet(
 def entropy_bits(alphabet_size: int, length: int) -> float:
     """Entropy of a uniformly random string: length × log2(alphabet size)."""
     return length * math.log2(alphabet_size)
+
+
+def password_entropy_bits(
+    length: int,
+    *,
+    lowercase: bool = True,
+    uppercase: bool = True,
+    digits: bool = True,
+    symbols: bool = True,
+    exclude_ambiguous: bool = False,
+) -> float:
+    """Exact entropy of `generate_password` with these options.
+
+    The generator draws uniformly among the strings that contain every enabled class,
+    so the entropy is log2 of how many such strings exist. Counted by
+    inclusion-exclusion over the classes that could be missing.
+    """
+    sizes = [
+        len(cls)
+        for cls in _enabled_classes(
+            lowercase=lowercase,
+            uppercase=uppercase,
+            digits=digits,
+            symbols=symbols,
+            exclude_ambiguous=exclude_ambiguous,
+        )
+    ]
+    total = sum(sizes)
+    count = 0
+    for k in range(len(sizes) + 1):
+        for missing in itertools.combinations(sizes, k):
+            count += (-1) ** k * (total - sum(missing)) ** length
+    return math.log2(count)
 
 
 def generate_password(

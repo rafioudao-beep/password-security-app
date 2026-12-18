@@ -3,7 +3,7 @@ import os
 from flask import Flask, jsonify, request
 
 from app.services.analyzer import check_password_strength
-from app.services.generator import entropy_bits, generate_password, password_alphabet
+from app.services.generator import generate_password, password_entropy_bits
 from app.services.passphrase import SEPARATORS, generate_passphrase, passphrase_entropy_bits
 
 MIN_GENERATED_LENGTH = 8
@@ -73,7 +73,7 @@ def generate():
         return error("Au moins un type de caractères doit être choisi.")
 
     password = generate_password(length, **options)
-    entropy = entropy_bits(len(password_alphabet(**options)), length)
+    entropy = password_entropy_bits(length, **options)
     return jsonify({"password": password, "entropy_bits": round(entropy, 1)})
 
 

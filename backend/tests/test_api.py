@@ -86,7 +86,7 @@ def test_non_json_content_type_is_rejected(client):
 
 def test_generate_returns_entropy(client):
     res = client.post("/generate", json={"length": 16})
-    assert res.get_json()["entropy_bits"] == 104.9
+    assert res.get_json()["entropy_bits"] == 104.6
 
 
 def test_generate_digits_only(client):

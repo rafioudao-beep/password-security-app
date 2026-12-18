@@ -1,3 +1,4 @@
+import math
 import string
 
 import pytest
@@ -7,6 +8,7 @@ from app.services.generator import (
     entropy_bits,
     generate_password,
     password_alphabet,
+    password_entropy_bits,
 )
 
 
@@ -50,3 +52,15 @@ def test_entropy_bits():
     assert entropy_bits(94, 16) == pytest.approx(104.87, abs=0.01)
     assert len(password_alphabet()) == 94
     assert len(password_alphabet(exclude_ambiguous=True)) == 87
+
+
+def test_password_entropy_counts_only_accepted_passwords():
+    # Longueur 3, minuscules + chiffres : 36^3 chaînes, moins celles sans lettre (10^3)
+    # et celles sans chiffre (26^3).
+    expected = math.log2(36**3 - 26**3 - 10**3)
+    assert password_entropy_bits(3, uppercase=False, symbols=False) == pytest.approx(expected)
+
+
+def test_password_entropy_is_below_naive_estimate_for_short_passwords():
+    assert password_entropy_bits(8) == pytest.approx(51.32, abs=0.01)
+    assert password_entropy_bits(8) < entropy_bits(94, 8)

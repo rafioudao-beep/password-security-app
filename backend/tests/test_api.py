@@ -78,7 +78,6 @@ def test_analyze_does_not_log_password(client, caplog):
     assert "S3cr3t-Unique-Value" not in caplog.text
 
 
-@pytest.mark.xfail(strict=True, reason="bumped in Task 13")
 def test_version_matches_pyproject():
     data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     assert data["project"]["version"] == __version__

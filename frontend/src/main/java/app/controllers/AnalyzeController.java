@@ -13,7 +13,9 @@ import javafx.util.Duration;
 
 public class AnalyzeController {
 
-    @FXML private TextField passwordField;
+    @FXML private PasswordField passwordField;
+    @FXML private TextField visiblePasswordField;
+    @FXML private Button toggleVisibilityButton;
     @FXML private ProgressBar strengthBar;
     @FXML private Label strengthLabel;
     @FXML private Label errorLabel;
@@ -21,6 +23,23 @@ public class AnalyzeController {
     @FXML private VBox tipsContainer;
     @FXML private VBox tipsCard;
 
+
+    @FXML
+    private void initialize() {
+        // Les deux champs partagent le même texte ; un seul est visible à la fois.
+        visiblePasswordField.textProperty().bindBidirectional(passwordField.textProperty());
+    }
+
+    @FXML
+    private void toggleVisibility() {
+        boolean reveal = !visiblePasswordField.isVisible();
+        visiblePasswordField.setVisible(reveal);
+        passwordField.setVisible(!reveal);
+        toggleVisibilityButton.setText(reveal ? "Masquer" : "Afficher");
+        toggleVisibilityButton.setAccessibleText(
+                reveal ? "Masquer le mot de passe" : "Afficher le mot de passe");
+        (reveal ? visiblePasswordField : passwordField).requestFocus();
+    }
 
     @FXML
     private void analyzePassword() {

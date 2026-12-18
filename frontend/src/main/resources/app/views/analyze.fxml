@@ -23,7 +23,15 @@
 
             <Label text="Entrez votre mot de passe :" styleClass="len-label" />
             <HBox spacing="5">
-                <TextField fx:id="passwordField" promptText="Password..." prefWidth="270" styleClass="password-field"/>
+                <StackPane prefWidth="270">
+                    <PasswordField fx:id="passwordField" promptText="Mot de passe..."
+                                   styleClass="password-field"/>
+                    <TextField fx:id="visiblePasswordField" promptText="Mot de passe..."
+                               styleClass="password-field" visible="false"/>
+                </StackPane>
+                <Button fx:id="toggleVisibilityButton" text="Afficher"
+                        onAction="#toggleVisibility" styleClass="toggle-btn"
+                        accessibleText="Afficher le mot de passe"/>
                 <Button text="Analyser" onAction="#analyzePassword" fx:id="analyzeButton" styleClass="generate-btn"/>
             </HBox>  
 

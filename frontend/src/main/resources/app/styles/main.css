@@ -180,6 +180,17 @@
 
 /* Page d'analyse */
 
+.toggle-btn {
+    -fx-background-color: #f6eff1;
+    -fx-border-color: #ccc;
+    -fx-border-radius: 2;
+    -fx-cursor: hand;
+}
+
+.toggle-btn:hover {
+    -fx-background-color: #e8dde1;
+}
+
 /* ProgressBar - conteneur */
 .progress-bar {
     -fx-pref-height: 12px;

@@ -5,7 +5,9 @@ import static org.testfx.util.WaitForAsyncUtils.waitFor;
 
 import java.util.concurrent.TimeUnit;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
@@ -142,6 +144,32 @@ class MainAppUiTest {
         Label status = find(robot, "#clipboardLabel", Label.class);
         waitUntil(() -> status.getText().startsWith("Copié. Effacement du presse-papier dans 30 s"));
         UiTestSupport.screenshot(robot, stage, "generate-copied");
+    }
+
+    @Test
+    void analyzeFieldIsMasked(FxRobot robot) {
+        robot.clickOn("#analyzeBtn");
+        Node field = robot.lookup("#passwordField").query();
+        assertThat(field).isInstanceOf(PasswordField.class);
+        assertThat(robot.lookup("#visiblePasswordField").query().isVisible()).isFalse();
+    }
+
+    @Test
+    void toggleShowsPassword(FxRobot robot) throws Exception {
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("abc");
+        Button toggle = find(robot, "#toggleVisibilityButton", Button.class);
+        TextField visible = find(robot, "#visiblePasswordField", TextField.class);
+
+        robot.clickOn(toggle);
+        waitUntil(visible::isVisible);
+        assertThat(visible.getText()).isEqualTo("abc");
+        assertThat(toggle.getText()).isEqualTo("Masquer");
+        UiTestSupport.screenshot(robot, stage, "analyze-revealed");
+
+        robot.clickOn(toggle);
+        waitUntil(() -> !visible.isVisible());
+        assertThat(toggle.getText()).isEqualTo("Afficher");
+        UiTestSupport.screenshot(robot, stage, "analyze-masked");
     }
 
     @Test

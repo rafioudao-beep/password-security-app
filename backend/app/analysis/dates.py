@@ -7,8 +7,9 @@ from app.analysis.match import Match
 DATE_MIN_YEAR = 1000
 DATE_MAX_YEAR = 2050
 
-YEAR_RE = re.compile(r"19\d\d|20\d\d")
-DATE_WITH_SEPARATOR_RE = re.compile(r"^(\d{1,4})([\s/\\_.-])(\d{1,2})\2(\d{1,4})$")
+YEAR_RE = re.compile(r"19\d\d|20\d\d", re.ASCII)
+DATE_WITH_SEPARATOR_RE = re.compile(r"^(\d{1,4})([\s/\\_.-])(\d{1,2})\2(\d{1,4})$", re.ASCII)
+ASCII_DIGITS_RE = re.compile(r"[0-9]+")
 
 # Ways to cut a digit-only token into three parts, by token length.
 DATE_SPLITS = {
@@ -65,7 +66,7 @@ def date_matches(password: str) -> list[Match]:
             token = password[i : j + 1]
             length = len(token)
             separator = ""
-            if token.isdigit() and length in DATE_SPLITS:
+            if length in DATE_SPLITS and ASCII_DIGITS_RE.fullmatch(token):
                 candidates = [(token[:a], token[a:b], token[b:]) for a, b in DATE_SPLITS[length]]
             elif 6 <= length <= 10 and (m := DATE_WITH_SEPARATOR_RE.match(token)):
                 candidates = [(m.group(1), m.group(3), m.group(4))]

@@ -1,10 +1,17 @@
 import os
 
-from flask import Flask
+from flask import Flask, request
 
 from app.api_v2 import api_v2, error
 
-app = Flask(__name__)
+
+class LocalApi(Flask):
+    def log_exception(self, exc_info):
+        """Log the error type only: messages and tracebacks can quote the password."""
+        self.logger.error("Unhandled %s on %s", exc_info[0].__name__, request.path)
+
+
+app = LocalApi(__name__)
 # Keep accented characters readable in JSON responses.
 app.json.ensure_ascii = False
 # Reject oversized request bodies.
@@ -22,6 +29,11 @@ def not_found(_):
 @app.errorhandler(405)
 def method_not_allowed(_):
     return error("Méthode non autorisée.", 405)
+
+
+@app.errorhandler(500)
+def internal_error(_):
+    return error("Erreur interne du serveur.", 500)
 
 
 @app.errorhandler(413)

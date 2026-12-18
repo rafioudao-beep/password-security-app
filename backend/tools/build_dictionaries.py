@@ -62,7 +62,7 @@ def download(url: str) -> bytes:
 
 def fold(text: str) -> str:
     """Lowercase and strip accents character by character (same length)."""
-    return "".join(unicodedata.normalize("NFKD", c)[0] for c in text.lower())
+    return "".join(unicodedata.normalize("NFKD", c.lower())[0] for c in text)
 
 
 def first_column(data: bytes) -> list[str]:

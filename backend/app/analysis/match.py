@@ -38,4 +38,5 @@ class Match:
 
 def fold(text: str) -> str:
     """Lowercase and strip accents character by character, keeping the length."""
-    return "".join(unicodedata.normalize("NFKD", c)[0] for c in text.lower())
+    # Lowercase each character separately: "İ".lower() is two characters.
+    return "".join(unicodedata.normalize("NFKD", c.lower())[0] for c in text)

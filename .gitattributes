@@ -2,3 +2,7 @@
 *.ps1 text eol=crlf
 *.png binary
 *.jar binary
+
+# Maven
+*.cmd text eol=crlf
+mvnw text eol=lf

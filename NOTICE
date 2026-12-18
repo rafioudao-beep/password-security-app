@@ -18,5 +18,52 @@ backend/app/data/wordlist_fr.txt
   words removed (listed in backend/tests/test_passphrase.py), leaving
   7 682 words. This file is distributed under CC BY-SA 4.0.
 
+backend/app/data/dictionaries/
+  Ranked word lists used by the password analyzer, produced by
+  backend/tools/build_dictionaries.py from the sources below (each file
+  downloaded at a pinned version and checked by SHA-256). Changes common
+  to all lists: lowercased, invalid entries and duplicates removed,
+  truncated to the most frequent entries.
+
+  passwords.txt, english_wikipedia.txt, us_tv_and_film.txt, surnames.txt,
+  female_names.txt, male_names.txt
+    Source: zxcvbn, https://github.com/dropbox/zxcvbn, directory data/,
+            commit 67c4ece9efc40c9d0a1d7d995b2b22a91be500c2
+    Copyright (c) 2012-2016 Dan Wheeler and Dropbox, Inc.
+    MIT License: https://github.com/dropbox/zxcvbn/blob/master/LICENSE.txt
+    Changes: frequency column removed; passwords and english_wikipedia
+    cut to 30 000 entries, us_tv_and_film to 20 000, surnames to 10 000.
+
+  passwords_fr.txt
+    Source: Richelieu, list of the most common French passwords,
+            https://github.com/tarraschk/richelieu,
+            file french_passwords_top20000.txt,
+            commit 04c9b968ea53c96f07398eeca2b81e004bf41f3e
+    Licensed under the Creative Commons Attribution 4.0 International
+    License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+    Changes: lowercased; entries with spaces or non-ASCII characters and
+    duplicates removed (19 338 entries kept).
+
+  french.txt
+    Source: FrequencyWords by Hermit Dave, https://github.com/hermitdave/FrequencyWords,
+            file content/2018/fr/fr_50k.txt,
+            commit 525f9b560de45753a5ea01069454e72e9aa541c6
+    Word frequencies derived from OpenSubtitles (http://www.opensubtitles.org).
+    Licensed under the Creative Commons Attribution-ShareAlike 4.0
+    International License (CC BY-SA 4.0):
+    https://creativecommons.org/licenses/by-sa/4.0/
+    Changes: frequency column removed; accents removed; only words made
+    of letters kept; cut to 30 000 entries. This file is distributed
+    under CC BY-SA 4.0.
+
+  french_first_names.txt
+    Source : Insee, Fichier des prénoms, édition 2023 (données 1900-2022),
+             https://www.insee.fr/fr/statistiques/7633685, file nat2022_csv.zip
+    Licence Ouverte / Open Licence 2.0 (Etalab):
+    https://www.etalab.gouv.fr/licence-ouverte-open-licence
+    Changes: births summed over all years and both sexes; the
+    _PRENOMS_RARES group removed; lowercased, accents, hyphens and
+    apostrophes removed; cut to the 10 000 most given names.
+
 backend/app/data/commonpassword.txt
   List of common passwords written for this project (MIT License).

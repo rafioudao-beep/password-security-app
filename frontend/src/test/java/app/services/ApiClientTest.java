@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.services.dto.AnalyzeResponse;
+import app.services.dto.PassphraseOptions;
+import app.services.dto.PasswordOptions;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -26,6 +28,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ApiClientTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final PasswordOptions DEFAULT_OPTIONS =
+            new PasswordOptions(16, true, true, true, true, false);
 
     private HttpServer server;
     private ApiClient client;
@@ -54,9 +58,10 @@ class ApiClientTest {
 
     @Test
     void generateReturnsPasswordWithJsonSpecialCharsIntact() throws Exception {
-        server.createContext("/generate", ex -> reply(ex, 200, "{\"password\":\"a{b}\\\"c\\\\d\"}"));
+        server.createContext("/generate", ex -> reply(ex, 200,
+                "{\"password\":\"a{b}\\\"c\\\\d\",\"entropy_bits\":1.0}"));
 
-        assertThat(client.generate(16).password()).isEqualTo("a{b}\"c\\d");
+        assertThat(client.generatePassword(DEFAULT_OPTIONS).password()).isEqualTo("a{b}\"c\\d");
     }
 
     @ParameterizedTest
@@ -88,7 +93,7 @@ class ApiClientTest {
         server.createContext("/generate", ex -> reply(ex, 400,
                 "{\"error\":\"'length' doit être compris entre 8 et 128.\"}"));
 
-        assertThatThrownBy(() -> client.generate(5))
+        assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
                 .hasMessage("'length' doit être compris entre 8 et 128.");
     }
@@ -97,7 +102,7 @@ class ApiClientTest {
     void nonJsonErrorBecomesHttpCodeMessage() {
         server.createContext("/generate", ex -> reply(ex, 500, "oops"));
 
-        assertThatThrownBy(() -> client.generate(16))
+        assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
                 .hasMessage("Erreur HTTP 500");
     }
@@ -132,8 +137,54 @@ class ApiClientTest {
     void invalidGenerateResponseBecomesInvalidResponseError() {
         server.createContext("/generate", ex -> reply(ex, 200, "{}"));
 
-        assertThatThrownBy(() -> client.generate(16))
+        assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
                 .hasMessage("Réponse invalide de l'API.");
+    }
+
+    private AtomicReference<JsonNode> captureGenerate() {
+        AtomicReference<JsonNode> received = new AtomicReference<>();
+        server.createContext("/generate", ex -> {
+            received.set(JSON.readTree(ex.getRequestBody()));
+            reply(ex, 200, "{\"password\":\"p\",\"entropy_bits\":104.9}");
+        });
+        return received;
+    }
+
+    @Test
+    void generatePasswordSendsAllOptions() throws Exception {
+        AtomicReference<JsonNode> received = captureGenerate();
+
+        client.generatePassword(new PasswordOptions(20, true, false, true, false, true));
+
+        JsonNode body = received.get();
+        assertThat(body.get("mode").asText()).isEqualTo("password");
+        assertThat(body.get("length").asInt()).isEqualTo(20);
+        assertThat(body.get("lowercase").asBoolean()).isTrue();
+        assertThat(body.get("uppercase").asBoolean()).isFalse();
+        assertThat(body.get("digits").asBoolean()).isTrue();
+        assertThat(body.get("symbols").asBoolean()).isFalse();
+        assertThat(body.get("exclude_ambiguous").asBoolean()).isTrue();
+    }
+
+    @Test
+    void generatePassphraseSendsAllOptions() throws Exception {
+        AtomicReference<JsonNode> received = captureGenerate();
+
+        client.generatePassphrase(new PassphraseOptions(7, " ", true, true));
+
+        JsonNode body = received.get();
+        assertThat(body.get("mode").asText()).isEqualTo("passphrase");
+        assertThat(body.get("words").asInt()).isEqualTo(7);
+        assertThat(body.get("separator").asText()).isEqualTo(" ");
+        assertThat(body.get("capitalize").asBoolean()).isTrue();
+        assertThat(body.get("add_digit").asBoolean()).isTrue();
+    }
+
+    @Test
+    void generateReadsEntropy() throws Exception {
+        captureGenerate();
+
+        assertThat(client.generatePassword(DEFAULT_OPTIONS).entropyBits()).isEqualTo(104.9);
     }
 }

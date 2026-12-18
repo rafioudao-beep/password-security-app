@@ -3,6 +3,8 @@ package app.services;
 import app.services.dto.AnalyzeResponse;
 import app.services.dto.ErrorResponse;
 import app.services.dto.GenerateResponse;
+import app.services.dto.PassphraseOptions;
+import app.services.dto.PasswordOptions;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Client HTTP de l'API locale de génération et d'analyse. */
@@ -64,9 +67,28 @@ public final class ApiClient {
         return client;
     }
 
-    public GenerateResponse generate(int length)
+    public GenerateResponse generatePassword(PasswordOptions options)
             throws IOException, InterruptedException, ApiException {
-        return post("/generate", Map.of("length", length), GenerateResponse.class);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("mode", "password");
+        body.put("length", options.length());
+        body.put("lowercase", options.lowercase());
+        body.put("uppercase", options.uppercase());
+        body.put("digits", options.digits());
+        body.put("symbols", options.symbols());
+        body.put("exclude_ambiguous", options.excludeAmbiguous());
+        return post("/generate", body, GenerateResponse.class);
+    }
+
+    public GenerateResponse generatePassphrase(PassphraseOptions options)
+            throws IOException, InterruptedException, ApiException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("mode", "passphrase");
+        body.put("words", options.words());
+        body.put("separator", options.separator());
+        body.put("capitalize", options.capitalize());
+        body.put("add_digit", options.addDigit());
+        return post("/generate", body, GenerateResponse.class);
     }
 
     public AnalyzeResponse analyze(String password)

@@ -1,6 +1,7 @@
 package app.controllers;
 
 import app.services.ApiClient;
+import app.services.dto.PasswordOptions;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -50,7 +51,9 @@ public class GenerateController {
         // Appel API dans un thread (pour ne pas bloquer l'UI)
         Thread worker = new Thread(() -> {
             try {
-                String password = ApiClient.getDefault().generate(length).password();
+                String password = ApiClient.getDefault()
+                        .generatePassword(new PasswordOptions(length, true, true, true, true, false))
+                        .password();
 
                 Platform.runLater(() -> {
                     if (password == null) {

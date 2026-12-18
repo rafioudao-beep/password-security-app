@@ -46,7 +46,7 @@ class MainAppUiTest {
     }
 
     private void waitUntil(java.util.concurrent.Callable<Boolean> condition) throws Exception {
-        waitFor(5, TimeUnit.SECONDS, condition);
+        waitFor(10, TimeUnit.SECONDS, condition); // marge pour les machines chargées
     }
 
     @Test

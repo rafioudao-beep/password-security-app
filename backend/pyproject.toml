@@ -1,0 +1,27 @@
+[project]
+name = "password-security-api"
+version = "1.2.0"
+description = "Local API for password generation and strength analysis"
+requires-python = ">=3.12"
+dependencies = ["flask>=3.1.2,<4"]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-cov>=6", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

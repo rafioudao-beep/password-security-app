@@ -22,3 +22,10 @@ Thumbs.db
 # Local virtualenv and test cache
 backend/.venv/
 .pytest_cache/
+
+# Maven build output
+frontend/target/
+
+# Python coverage data
+.coverage
+htmlcov/

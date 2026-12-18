@@ -4,12 +4,16 @@ from app.services.analyzer import check_password_strength
 from app.utils.passwd_checker import has_repetition, has_sequence, is_common_password
 
 
-@pytest.mark.parametrize("pwd", ["password", "Password2024!", "P@ssw0rd", "qwerty123", "Admin@123", "!!Welcome123"])
+@pytest.mark.parametrize(
+    "pwd", ["password", "Password2024!", "P@ssw0rd", "qwerty123", "Admin@123", "!!Welcome123"]
+)
 def test_common_passwords_are_detected(pwd):
     assert is_common_password(pwd)
 
 
-@pytest.mark.parametrize("pwd", ["Tr0mbone-Lovely-Gare!", "Kiwi#Userland-42", "Glove7!Work-Bench", "Zx9!mQ2#vL"])
+@pytest.mark.parametrize(
+    "pwd", ["Tr0mbone-Lovely-Gare!", "Kiwi#Userland-42", "Glove7!Work-Bench", "Zx9!mQ2#vL"]
+)
 def test_short_common_words_inside_longer_passwords_are_not_flagged(pwd):
     assert not is_common_password(pwd)
 

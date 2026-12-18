@@ -6,7 +6,8 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-import app.utils.JsonParsing;
+import app.services.dto.AnalyzeResponse;
+import java.util.List;
 import static app.utils.StyleSetter.*;
 import javafx.util.Duration;
 
@@ -43,12 +44,11 @@ public class AnalyzeController {
 
         Thread worker = new Thread(() -> {
             try {
-                String json = ApiClient.analyzePassword(password);
+                AnalyzeResponse result = ApiClient.getDefault().analyze(password);
 
-                // Extraction du score, du niveau et des conseils depuis le JSON
-                int score = JsonParsing.extractScore(json);
-                String level = JsonParsing.extractLevel(json).toLowerCase();
-                String[] tips = JsonParsing.extractTips(json);
+                int score = result.score();
+                String level = result.level() == null ? "" : result.level().toLowerCase();
+                List<String> tips = result.feedback() == null ? List.of() : result.feedback();
 
                 Platform.runLater(() -> {
                     analyzeButton.setDisable(false);
@@ -111,11 +111,11 @@ public class AnalyzeController {
     }
 
     // Méthode pour afficher les conseils d'amélioration du mot de passe
-    private void displayTips(String[] tips) {
+    private void displayTips(List<String> tips) {
 
         tipsContainer.getChildren().clear();
 
-        if (tips == null || tips.length == 0) {
+        if (tips.isEmpty()) {
             tipsCard.setVisible(false);
             return;
         }

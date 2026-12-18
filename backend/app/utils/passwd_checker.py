@@ -22,14 +22,14 @@ def has_sequence(password: str, seq_len: int = 4) -> bool:
     password = password.lower()
     for seq in ("abcdefghijklmnopqrstuvwxyz", "0123456789"):
         for i in range(len(seq) - seq_len + 1):
-            if seq[i:i + seq_len] in password:
+            if seq[i : i + seq_len] in password:
                 return True
     return False
 
 
 @lru_cache(maxsize=1)
 def load_common_passwords() -> frozenset:
-    with open(COMMON_PASSWORDS_FILE, "r", encoding="utf-8") as f:
+    with open(COMMON_PASSWORDS_FILE, encoding="utf-8") as f:
         return frozenset(line.strip().lower() for line in f if line.strip())
 
 

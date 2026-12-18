@@ -1,7 +1,6 @@
 package app.controllers;
 
 import app.services.ApiClient;
-import app.utils.JsonParsing;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -51,8 +50,7 @@ public class GenerateController {
         // Appel API dans un thread (pour ne pas bloquer l'UI)
         Thread worker = new Thread(() -> {
             try {
-                String json = ApiClient.generatePassword(length);
-                String password = JsonParsing.extractString(json, "password");
+                String password = ApiClient.getDefault().generate(length).password();
 
                 Platform.runLater(() -> {
                     if (password == null) {

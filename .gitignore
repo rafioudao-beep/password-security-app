@@ -19,3 +19,6 @@ frontend/lib/
 .DS_Store
 Thumbs.db
 /target/
+# Local virtualenv and test cache
+backend/.venv/
+.pytest_cache/

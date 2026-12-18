@@ -1,29 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.TextFlow?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="app.controllers.AnalyzeController">
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controllers.AnalyzeController"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="analyze-scroll">
 
-    <!-- Carte centrale -->
-    <VBox spacing="25"
-          styleClass="card"
-          AnchorPane.topAnchor="60"
-          AnchorPane.leftAnchor="80"
-          AnchorPane.rightAnchor="80">
+    <VBox spacing="20">
+        <padding><Insets top="30" right="60" bottom="30" left="60"/></padding>
 
-        <!-- Titre -->
-        <VBox alignment="CENTER">
-            <Label text="🔎 Vérificateur de mot de passe" styleClass="generate-page-title"/>
-        </VBox>
+        <!-- Saisie et niveau -->
+        <VBox spacing="12" styleClass="card">
+            <VBox alignment="CENTER">
+                <Label text="🔎 Vérificateur de mot de passe" styleClass="generate-page-title"/>
+            </VBox>
 
-        <!-- Champ mot de passe -->
-        <VBox spacing="5">
-
-            <Label text="Entrez votre mot de passe :" styleClass="len-label" />
+            <Label text="Entrez votre mot de passe : l'analyse se fait pendant la saisie."
+                   styleClass="len-label"/>
             <HBox spacing="5">
-                <StackPane prefWidth="270">
+                <StackPane prefWidth="360">
                     <PasswordField fx:id="passwordField" promptText="Mot de passe..."
                                    styleClass="password-field"/>
                     <TextField fx:id="visiblePasswordField" promptText="Mot de passe..."
@@ -32,36 +30,68 @@
                 <Button fx:id="toggleVisibilityButton" text="Afficher"
                         onAction="#toggleVisibility" styleClass="toggle-btn"
                         accessibleText="Afficher le mot de passe"/>
-                <Button text="Analyser" onAction="#analyzePassword" fx:id="analyzeButton" styleClass="generate-btn"/>
-            </HBox>  
+            </HBox>
+            <TextFlow fx:id="highlightFlow" styleClass="highlight-flow" visible="false"
+                      managed="false"/>
 
             <Label fx:id="errorLabel" styleClass="error-label"/>
 
-            <!-- Barre de progression -->
             <Label text="Niveau de robustesse :" styleClass="len-label"/>
-            <HBox spacing="50" alignment="CENTER_LEFT">
-                <ProgressBar fx:id="strengthBar" prefWidth="270" progress="0"/>
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <HBox fx:id="strengthSegments" spacing="4" accessibleText="Niveau de robustesse">
+                    <Region styleClass="strength-segment"/>
+                    <Region styleClass="strength-segment"/>
+                    <Region styleClass="strength-segment"/>
+                    <Region styleClass="strength-segment"/>
+                    <Region styleClass="strength-segment"/>
+                </HBox>
                 <Label fx:id="strengthLabel" styleClass="badge"/>
             </HBox>
-
+            <Label fx:id="guessesLabel" styleClass="hint-label"/>
         </VBox>
-    
+
+        <!-- Temps de cassage -->
+        <VBox spacing="8" styleClass="card">
+            <Label text="Temps pour le deviner" styleClass="card-title"/>
+            <GridPane hgap="20" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                    <ColumnConstraints minWidth="160"/>
+                </columnConstraints>
+                <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
+                    <Label text="En ligne, avec limitation"/>
+                    <Label text="100 essais par heure" styleClass="hint-label"/>
+                </VBox>
+                <Label fx:id="onlineThrottledLabel" styleClass="crack-time-value"
+                       GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <VBox GridPane.rowIndex="1" GridPane.columnIndex="0">
+                    <Label text="En ligne, sans limitation"/>
+                    <Label text="10 essais par seconde" styleClass="hint-label"/>
+                </VBox>
+                <Label fx:id="onlineUnthrottledLabel" styleClass="crack-time-value"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <VBox GridPane.rowIndex="2" GridPane.columnIndex="0">
+                    <Label text="Hors ligne, hachage lent"/>
+                    <Label text="bcrypt, Argon2 : 10 000 essais par seconde" styleClass="hint-label"/>
+                </VBox>
+                <Label fx:id="offlineSlowLabel" styleClass="crack-time-value"
+                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <VBox GridPane.rowIndex="3" GridPane.columnIndex="0">
+                    <Label text="Hors ligne, hachage rapide"/>
+                    <Label text="MD5, SHA-1 sur GPU : 10 milliards d'essais par seconde" styleClass="hint-label"/>
+                </VBox>
+                <Label fx:id="offlineFastLabel" styleClass="crack-time-value"
+                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Label text="Ordres de grandeur, selon les hypothèses ci-dessus." styleClass="hint-label"/>
+        </VBox>
+
+        <!-- Motifs et conseils -->
+        <VBox fx:id="tipsCard" spacing="10" styleClass="tips-card" visible="false" managed="false">
+            <Label text="💡 Ce que l'analyse a trouvé" styleClass="card-title"/>
+            <VBox fx:id="matchesContainer" spacing="3"/>
+            <Label fx:id="warningLabel" styleClass="warning-label" wrapText="true"/>
+            <VBox fx:id="tipsContainer" spacing="5"/>
+        </VBox>
     </VBox>
-
-    <!-- Carte des recommandations -->
-    <VBox fx:id="tipsCard"
-        spacing="10"
-        styleClass="tips-card"
-        AnchorPane.topAnchor="350"
-        AnchorPane.leftAnchor="80"
-        AnchorPane.rightAnchor="80"
-        visible="false">  <!-- invisible au départ -->
-
-        <Label text="💡 Recommandations" styleClass="card-title"/>
-
-        <!-- Conteneur dynamique pour les tips -->
-        <VBox fx:id="tipsContainer" spacing="5"/>
-    </VBox>
-
-
-</AnchorPane>
+</ScrollPane>

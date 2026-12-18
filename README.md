@@ -23,10 +23,30 @@ Une interface JavaFX dialogue avec une API Python/Flask qui tourne en local.
   s'il contient encore le mot de passe copié. Ce que l'on a copié entre-temps n'est pas touché.
 
 ### Analyse
-- Score sur 100 et niveau : Faible, Moyen ou Fort.
-- Détection des mots de passe courants, des répétitions (`aaaa`) et des suites (`1234`, `abcd`).
-- Conseils pour renforcer le mot de passe.
-- Le mot de passe saisi est masqué ; un bouton permet de l'afficher.
+L'analyseur est écrit dans le projet et suit la méthode de zxcvbn : il cherche les motifs qu'un attaquant
+essaierait en premier, estime le nombre d'essais nécessaires, puis garde le découpage le moins coûteux.
+- Motifs reconnus : mots de passe courants (listes anglaise et française), mots français et anglais,
+  prénoms et noms de famille, avec majuscules, accents, substitutions (`p@ssw0rd`) ou écriture à l'envers ;
+  suites de touches sur claviers AZERTY et QWERTY (`azerty`, `qsdf`, `1qaz`) ; répétitions (`aaaa`,
+  `abcabc`) ; suites logiques (`abcd`, `9876`) ; années et dates (`1998`, `12/05/2001`, `120501`).
+- Niveau sur 5 : Très faible, Faible, Moyen, Fort, Très fort (moins de 10^3, 10^6, 10^8, 10^10 essais, ou plus).
+- Temps pour deviner le mot de passe dans quatre scénarios, en ordres de grandeur :
+
+  | Scénario | Vitesse supposée |
+  |---|---|
+  | En ligne, avec limitation | 100 essais par heure |
+  | En ligne, sans limitation | 10 essais par seconde |
+  | Hors ligne, hachage lent (bcrypt, Argon2) | 10 000 essais par seconde |
+  | Hors ligne, hachage rapide (MD5, SHA-1 sur GPU) | 10 milliards d'essais par seconde |
+
+- Conseils tirés des motifs trouvés, par exemple « C'est l'un des 10 mots de passe les plus utilisés. »
+- L'analyse se fait pendant la saisie. Le mot de passe reste masqué ; une fois affiché, les motifs trouvés
+  sont surlignés.
+- Les caractères qui ne forment aucun motif comptent pour 10 essais chacun, comme dans zxcvbn : un
+  attaquant procède par masques (`Aaaaaa99`) et ne parcourt pas tout l'alphabet. Un mot de passe
+  aléatoire de 6 caractères n'est donc jamais jugé fort.
+- Les scores ont été comparés à ceux de zxcvbn sur 100 exemples : ils sont identiques. La méthode est
+  décrite dans [docs/analyzer-validation.md](docs/analyzer-validation.md).
 
 ## Architecture
 
@@ -36,7 +56,7 @@ JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)
 
 | Partie | Technologies | Points d'entrée |
 |---|---|---|
-| Backend | Python 3.12, Flask, uv, ruff, pytest | `backend/app/main.py`, `backend/app/services/` |
+| Backend | Python 3.12, Flask, uv, ruff, pytest | `backend/app/api_v2.py`, `backend/app/analysis/` |
 | Frontend | Java 17, JavaFX 21, Maven, Jackson, JUnit, TestFX | `frontend/src/main/java/app/MainApp.java` |
 | Qualité | GitHub Actions | `.github/workflows/ci.yml` |
 
@@ -80,11 +100,26 @@ dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque ex
 
 | Méthode et route | Corps | Réponse |
 |---|---|---|
-| `POST /generate` | Mot de passe : `{"length": 16, "lowercase": true, "uppercase": true, "digits": true, "symbols": true, "exclude_ambiguous": false}` ; tous les champs sont facultatifs, la longueur va de 8 à 128 | `{"password": "...", "entropy_bits": 104.6}` |
-| `POST /generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
-| `POST /analyze` | `{"password": "..."}` : 1 à 256 caractères | `{"score": 0-100, "level": "Faible" \| "Moyen" \| "Fort", "feedback": ["..."]}` |
+| `POST /api/v2/generate` | Mot de passe : `{"length": 16, "lowercase": true, "uppercase": true, "digits": true, "symbols": true, "exclude_ambiguous": false}` ; tous les champs sont facultatifs, la longueur va de 8 à 128 | `{"password": "...", "entropy_bits": 104.6}` |
+| `POST /api/v2/generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
+| `POST /api/v2/analyze` | `{"password": "..."}` : 1 à 256 caractères | voir ci-dessous |
+| `GET /api/v2/health` | | `{"status": "ok", "version": "2.0.0"}` |
 
-Une entrée invalide renvoie le code `400` et `{"error": "message"}`.
+Réponse de l'analyse (extrait) :
+
+```json
+{
+  "score": 1,
+  "level": "Faible",
+  "guesses_log10": 4.18,
+  "crack_times": {"offline_slow": {"seconds": 1.5, "display": "2 secondes"}, "...": "..."},
+  "matches": [{"pattern": "dictionary", "i": 0, "j": 5, "token": "azerty",
+               "label": "Mot de passe courant", "guesses_log10": 1.7}, "..."],
+  "feedback": {"warning": "...", "suggestions": ["..."]}
+}
+```
+
+Une entrée invalide renvoie le code `400` et `{"error": "message"}` ; une route inconnue, `404` avec le même format.
 
 ## Structure
 
@@ -92,10 +127,12 @@ Une entrée invalide renvoie le code `400` et `{"error": "message"}`.
 password-security-app/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py            # routes et validation des entrées
-│   │   ├── services/          # génération et analyse
-│   │   ├── utils/             # détection des motifs faibles
-│   │   └── data/              # mots de passe courants, liste de mots français
+│   │   ├── main.py            # application Flask et gestion des erreurs
+│   │   ├── api_v2.py          # routes /api/v2 et validation des entrées
+│   │   ├── analysis/          # moteur d'analyse : motifs, essais, temps, conseils
+│   │   ├── services/          # génération de mots de passe et de phrases de passe
+│   │   └── data/              # dictionnaires classés, liste de mots français
+│   ├── tools/                 # construction des dictionnaires, comparaison avec zxcvbn
 │   ├── tests/
 │   └── pyproject.toml
 ├── frontend/
@@ -110,5 +147,7 @@ password-security-app/
 
 Distribué sous licence MIT. Voir [LICENSE](LICENSE).
 
-La liste de mots français (`backend/app/data/wordlist_fr.txt`) provient de la base
-[Lexique 3](http://www.lexique.org) et reste sous licence CC BY-SA 4.0. Voir [NOTICE](NOTICE).
+Les données embarquées viennent de sources libres, chacune sous sa propre licence : listes de zxcvbn (MIT),
+mots de passe français de Richelieu (CC BY 4.0), fréquences de mots FrequencyWords et liste de mots
+Lexique 3 (CC BY-SA 4.0, dans des fichiers séparés), prénoms de l'Insee (Licence Ouverte). Le détail
+est dans [NOTICE](NOTICE).

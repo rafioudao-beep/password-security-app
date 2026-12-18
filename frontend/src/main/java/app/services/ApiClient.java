@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /** Client HTTP de l'API locale de génération et d'analyse. */
 public final class ApiClient {
@@ -77,7 +79,7 @@ public final class ApiClient {
         body.put("digits", options.digits());
         body.put("symbols", options.symbols());
         body.put("exclude_ambiguous", options.excludeAmbiguous());
-        return post("/generate", body, GenerateResponse.class);
+        return post("/api/v2/generate", body, GenerateResponse.class);
     }
 
     public GenerateResponse generatePassphrase(PassphraseOptions options)
@@ -88,27 +90,65 @@ public final class ApiClient {
         body.put("separator", options.separator());
         body.put("capitalize", options.capitalize());
         body.put("add_digit", options.addDigit());
-        return post("/generate", body, GenerateResponse.class);
+        return post("/api/v2/generate", body, GenerateResponse.class);
     }
 
-    public AnalyzeResponse analyze(String password)
-            throws IOException, InterruptedException, ApiException {
-        return post("/analyze", Map.of("password", password), AnalyzeResponse.class);
+    /**
+     * Analyse le mot de passe sans bloquer le thread appelant. Le futur échoue avec une
+     * {@link ApiException} (erreur de l'API ou réponse invalide) ou l'erreur réseau ;
+     * {@code cancel(true)} interrompt la requête.
+     */
+    public CompletableFuture<AnalyzeResponse> analyzeAsync(String password) {
+        HttpRequest request;
+        try {
+            request = jsonRequest("/api/v2/analyze", Map.of("password", password));
+        } catch (JsonProcessingException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+        CompletableFuture<HttpResponse<String>> sent =
+                http.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        // Futur ordinaire (et non celui du client HTTP) pour que cancel() le marque annulé.
+        CompletableFuture<AnalyzeResponse> result = new CompletableFuture<>();
+        sent.whenComplete((response, error) -> {
+            if (error != null) {
+                result.completeExceptionally(
+                        error instanceof CompletionException && error.getCause() != null
+                                ? error.getCause() : error);
+                return;
+            }
+            try {
+                result.complete(parse(response, AnalyzeResponse.class));
+            } catch (ApiException e) {
+                result.completeExceptionally(e);
+            }
+        });
+        // Annuler le résultat annule aussi l'échange HTTP en cours.
+        result.whenComplete((value, error) -> {
+            if (result.isCancelled()) {
+                sent.cancel(true);
+            }
+        });
+        return result;
     }
 
-    private <T> T post(String path, Map<String, ?> body, Class<T> type)
-            throws IOException, InterruptedException, ApiException {
-        HttpRequest request = HttpRequest.newBuilder()
+    private HttpRequest jsonRequest(String path, Map<String, ?> body) throws JsonProcessingException {
+        return HttpRequest.newBuilder()
                 .uri(baseUrl.resolve(path))
                 .timeout(timeout)
                 .header("Content-Type", "application/json; charset=utf-8")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body),
                         StandardCharsets.UTF_8))
                 .build();
+    }
 
-        HttpResponse<String> response =
-                http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    private <T> T post(String path, Map<String, ?> body, Class<T> type)
+            throws IOException, InterruptedException, ApiException {
+        HttpResponse<String> response = http.send(jsonRequest(path, body),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        return parse(response, type);
+    }
 
+    private static <T> T parse(HttpResponse<String> response, Class<T> type) throws ApiException {
         if (response.statusCode() != 200) {
             throw new ApiException(errorMessage(response));
         }

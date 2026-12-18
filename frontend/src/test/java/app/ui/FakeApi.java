@@ -8,31 +8,41 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 /** Faux serveur API pour les tests d'interface. */
 final class FakeApi {
 
-    private record Reply(int status, String json, long delayMillis) {
+    static final String GENERATE = "/api/v2/generate";
+    static final String ANALYZE = "/api/v2/analyze";
+
+    record Reply(int status, String json, long delayMillis) {
     }
 
     private final HttpServer server;
-    private final Map<String, Reply> replies = new ConcurrentHashMap<>();
+    private final Map<String, Function<String, Reply>> handlers = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> counts = new ConcurrentHashMap<>();
 
     FakeApi() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(Executors.newCachedThreadPool());
-        for (String path : new String[] {"/generate", "/analyze"}) {
+        for (String path : new String[] {GENERATE, ANALYZE}) {
             counts.put(path, new AtomicInteger());
             server.createContext(path, exchange -> {
                 counts.get(path).incrementAndGet();
-                exchange.getRequestBody().readAllBytes();
-                Reply reply = replies.getOrDefault(path, new Reply(500, "{}", 0));
+                String requestBody = new String(exchange.getRequestBody().readAllBytes(),
+                        StandardCharsets.UTF_8);
+                Reply reply = handlers.getOrDefault(path, body -> new Reply(500, "{}", 0))
+                        .apply(requestBody);
                 sleep(reply.delayMillis());
                 byte[] body = reply.json().getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
-                exchange.sendResponseHeaders(reply.status(), body.length);
-                exchange.getResponseBody().write(body);
+                try {
+                    exchange.sendResponseHeaders(reply.status(), body.length);
+                    exchange.getResponseBody().write(body);
+                } catch (IOException ignored) {
+                    // le client a annulé la requête
+                }
                 exchange.close();
             });
         }
@@ -48,7 +58,13 @@ final class FakeApi {
     }
 
     void respond(String path, int status, String json, long delayMillis) {
-        replies.put(path, new Reply(status, json, delayMillis));
+        Reply reply = new Reply(status, json, delayMillis);
+        handlers.put(path, body -> reply);
+    }
+
+    /** Réponse calculée à partir du corps de la requête. */
+    void respondWith(String path, Function<String, Reply> handler) {
+        handlers.put(path, handler);
     }
 
     int requestCount(String path) {

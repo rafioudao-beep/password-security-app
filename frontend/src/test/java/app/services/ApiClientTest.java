@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.services.dto.AnalyzeResponse;
+import app.services.dto.CrackTime;
+import app.services.dto.CrackTimes;
+import app.services.dto.Feedback;
 import app.services.dto.PassphraseOptions;
 import app.services.dto.PasswordOptions;
+import app.services.dto.PatternMatch;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -17,7 +21,12 @@ import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +39,15 @@ class ApiClientTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final PasswordOptions DEFAULT_OPTIONS =
             new PasswordOptions(16, true, true, true, true, false);
+
+    private static final String SAMPLE_ANALYSIS = "{\"score\":1,\"level\":\"Faible\",\"guesses_log10\":4.5,"
+            + "\"crack_times\":{\"online_throttled\":{\"seconds\":1.1e6,\"display\":\"2 semaines\"},"
+            + "\"online_unthrottled\":{\"seconds\":3162.3,\"display\":\"53 minutes\"},"
+            + "\"offline_slow\":{\"seconds\":3.2,\"display\":\"3 secondes\"},"
+            + "\"offline_fast\":{\"seconds\":3.2e-6,\"display\":\"instantané\"}},"
+            + "\"matches\":[{\"pattern\":\"dictionary\",\"i\":0,\"j\":7,\"token\":\"password\","
+            + "\"label\":\"Mot de passe courant\",\"guesses_log10\":0.3}],"
+            + "\"feedback\":{\"warning\":\"Attention\",\"suggestions\":[\"Conseil\"]},\"extra\":1}";
 
     private HttpServer server;
     private ApiClient client;
@@ -58,7 +76,7 @@ class ApiClientTest {
 
     @Test
     void generateReturnsPasswordWithJsonSpecialCharsIntact() throws Exception {
-        server.createContext("/generate", ex -> reply(ex, 200,
+        server.createContext("/api/v2/generate", ex -> reply(ex, 200,
                 "{\"password\":\"a{b}\\\"c\\\\d\",\"entropy_bits\":1.0}"));
 
         assertThat(client.generatePassword(DEFAULT_OPTIONS).password()).isEqualTo("a{b}\"c\\d");
@@ -66,31 +84,98 @@ class ApiClientTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ab\\", "a\"b", "é😀ü", "tab\there"})
-    void analyzeSendsPasswordExactly(String password) throws Exception {
+    void analyzeAsyncSendsPasswordExactly(String password) throws Exception {
         AtomicReference<String> received = new AtomicReference<>();
-        server.createContext("/analyze", ex -> {
+        server.createContext("/api/v2/analyze", ex -> {
             JsonNode body = JSON.readTree(ex.getRequestBody());
             received.set(body.get("password").asText());
-            reply(ex, 200, "{\"score\":50,\"level\":\"Moyen\",\"feedback\":[\"x\"]}");
+            reply(ex, 200, SAMPLE_ANALYSIS);
         });
 
-        AnalyzeResponse response = client.analyze(password);
+        client.analyzeAsync(password).get(5, TimeUnit.SECONDS);
 
         assertThat(received.get()).isEqualTo(password);
-        assertThat(response).isEqualTo(new AnalyzeResponse(50, "Moyen", List.of("x")));
     }
 
     @Test
-    void analyzeIgnoresUnknownFields() throws Exception {
-        server.createContext("/analyze", ex -> reply(ex, 200,
-                "{\"score\":10,\"level\":\"Faible\",\"feedback\":[],\"extra\":1}"));
+    void analyzeAsyncParsesFullResult() throws Exception {
+        server.createContext("/api/v2/analyze", ex -> reply(ex, 200, SAMPLE_ANALYSIS));
 
-        assertThat(client.analyze("x").level()).isEqualTo("Faible");
+        AnalyzeResponse response = client.analyzeAsync("x").get(5, TimeUnit.SECONDS);
+
+        assertThat(response).isEqualTo(new AnalyzeResponse(1, "Faible", 4.5,
+                new CrackTimes(new CrackTime(1.1e6, "2 semaines"), new CrackTime(3162.3, "53 minutes"),
+                        new CrackTime(3.2, "3 secondes"), new CrackTime(3.2e-6, "instantané")),
+                List.of(new PatternMatch("dictionary", 0, 7, "password", "Mot de passe courant", 0.3)),
+                new Feedback("Attention", List.of("Conseil"))));
+    }
+
+    @Test
+    void analyzeAsyncApiErrorCompletesWithApiException() {
+        server.createContext("/api/v2/analyze", ex -> reply(ex, 400, "{\"error\":\"Message\"}"));
+
+        assertThatThrownBy(() -> client.analyzeAsync("x").get(5, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .cause().isInstanceOf(ApiClient.ApiException.class).hasMessage("Message");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"not json", "null", "{}",
+            "{\"score\":1,\"level\":\"Faible\",\"guesses_log10\":1.0,\"matches\":[],"
+                    + "\"feedback\":{\"warning\":\"\",\"suggestions\":[]}}",
+            "{\"score\":1,\"level\":\"Faible\",\"guesses_log10\":1.0,\"crack_times\":null,"
+                    + "\"matches\":[],\"feedback\":{\"warning\":\"\",\"suggestions\":[]}}"})
+    void invalidAnalysisBecomesInvalidResponseError(String body) {
+        server.createContext("/api/v2/analyze", ex -> reply(ex, 200, body));
+
+        assertThatThrownBy(() -> client.analyzeAsync("x").get(5, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .cause().isInstanceOf(ApiClient.ApiException.class)
+                .hasMessage("Réponse invalide de l'API.");
+    }
+
+    @Test
+    void invalidNestedFieldsBecomeInvalidResponseError() {
+        String feedbackNull = SAMPLE_ANALYSIS.replace(
+                "{\"warning\":\"Attention\",\"suggestions\":[\"Conseil\"]}", "null");
+        String matchesNull = SAMPLE_ANALYSIS.replace(
+                SAMPLE_ANALYSIS.substring(SAMPLE_ANALYSIS.indexOf("\"matches\":"),
+                        SAMPLE_ANALYSIS.indexOf(",\"feedback\"")), "\"matches\":null");
+        AtomicReference<String> current = new AtomicReference<>();
+        server.createContext("/api/v2/analyze", ex -> reply(ex, 200, current.get()));
+        for (String body : List.of(feedbackNull, matchesNull)) {
+            assertThat(body).isNotEqualTo(SAMPLE_ANALYSIS);
+            current.set(body);
+            assertThatThrownBy(() -> client.analyzeAsync("x").get(5, TimeUnit.SECONDS))
+                    .cause().isInstanceOf(ApiClient.ApiException.class);
+        }
+    }
+
+    @Test
+    void cancellingAnalyzeAsyncAbortsRequest() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        server.createContext("/api/v2/analyze", ex -> {
+            arrived.countDown();
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            reply(ex, 200, SAMPLE_ANALYSIS);
+        });
+
+        CompletableFuture<AnalyzeResponse> future = client.analyzeAsync("x");
+        assertThat(arrived.await(5, TimeUnit.SECONDS)).isTrue();
+        boolean cancelled = future.cancel(true);
+
+        assertThat(future.isCancelled()).as("cancel=%s state=%s", cancelled, future).isTrue();
+        assertThatThrownBy(() -> future.get(1, TimeUnit.SECONDS))
+                .isInstanceOf(CancellationException.class);
     }
 
     @Test
     void apiErrorBecomesApiExceptionWithMessage() {
-        server.createContext("/generate", ex -> reply(ex, 400,
+        server.createContext("/api/v2/generate", ex -> reply(ex, 400,
                 "{\"error\":\"'length' doit être compris entre 8 et 128.\"}"));
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
@@ -100,7 +185,7 @@ class ApiClientTest {
 
     @Test
     void nonJsonErrorBecomesHttpCodeMessage() {
-        server.createContext("/generate", ex -> reply(ex, 500, "oops"));
+        server.createContext("/api/v2/generate", ex -> reply(ex, 500, "oops"));
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
@@ -109,7 +194,7 @@ class ApiClientTest {
 
     @Test
     void timesOutWhenServerHangs() {
-        server.createContext("/analyze", ex -> {
+        server.createContext("/api/v2/generate", ex -> {
             try {
                 Thread.sleep(2000);
             } catch (InterruptedException e) {
@@ -120,24 +205,15 @@ class ApiClientTest {
         ApiClient slowClient = new ApiClient(
                 URI.create("http://127.0.0.1:" + server.getAddress().getPort()), Duration.ofMillis(300));
 
-        assertThatThrownBy(() -> slowClient.analyze("x")).isInstanceOf(HttpTimeoutException.class);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"not json", "null", "{\"level\":\"Fort\",\"feedback\":[]}"})
-    void invalidAnalyzeResponseBecomesInvalidResponseError(String body) {
-        server.createContext("/analyze", ex -> reply(ex, 200, body));
-
-        assertThatThrownBy(() -> client.analyze("x"))
-                .isInstanceOf(ApiClient.ApiException.class)
-                .hasMessage("Réponse invalide de l'API.");
+        assertThatThrownBy(() -> slowClient.generatePassword(DEFAULT_OPTIONS))
+                .isInstanceOf(HttpTimeoutException.class);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"password\":\"p\"}", "{\"password\":null,\"entropy_bits\":1.0}",
             "{\"password\":\"p\",\"entropy_bits\":null}"})
     void invalidGenerateResponseBecomesInvalidResponseError(String body) {
-        server.createContext("/generate", ex -> reply(ex, 200, body));
+        server.createContext("/api/v2/generate", ex -> reply(ex, 200, body));
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
@@ -146,7 +222,7 @@ class ApiClientTest {
 
     private AtomicReference<JsonNode> captureGenerate() {
         AtomicReference<JsonNode> received = new AtomicReference<>();
-        server.createContext("/generate", ex -> {
+        server.createContext("/api/v2/generate", ex -> {
             received.set(JSON.readTree(ex.getRequestBody()));
             reply(ex, 200, "{\"password\":\"p\",\"entropy_bits\":104.9}");
         });

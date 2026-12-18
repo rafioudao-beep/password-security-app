@@ -1,11 +1,9 @@
 package app.ui;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.testfx.util.WaitForAsyncUtils.waitFor;
 
 import java.net.ServerSocket;
 import java.util.concurrent.TimeUnit;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
@@ -37,12 +35,10 @@ class ApiDownUiTest {
 
     @Test
     void analyzeShowsErrorWhenApiIsDown(FxRobot robot) throws Exception {
-        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x").clickOn("#analyzeButton");
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
 
         Label error = robot.lookup("#errorLabel").queryAs(Label.class);
         waitFor(5, TimeUnit.SECONDS, () -> error.getText().contains("Impossible de joindre l'API Flask"));
-        Button analyze = robot.lookup("#analyzeButton").queryAs(Button.class);
-        assertThat(analyze.isDisabled()).isFalse();
         UiTestSupport.screenshot(robot, stage, "analyze-api-down");
     }
 }

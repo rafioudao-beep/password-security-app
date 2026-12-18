@@ -10,6 +10,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -65,27 +67,13 @@ class MainAppUiTest {
         UiTestSupport.screenshot(robot, stage, "generate-empty");
 
         robot.clickOn("#analyzeBtn");
-        assertThat(robot.lookup("#analyzeButton").tryQuery()).isPresent();
+        assertThat(robot.lookup("#strengthSegments").tryQuery()).isPresent();
         UiTestSupport.screenshot(robot, stage, "analyze-empty");
     }
 
     @Test
-    void analyzeShowsLevelAndTips(FxRobot robot) throws Exception {
-        api.respond("/analyze", 200, "{\"score\":95,\"level\":\"Fort\",\"feedback\":[\"Conseil A\"]}");
-        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x").clickOn("#analyzeButton");
-
-        Label strength = find(robot, "#strengthLabel", Label.class);
-        waitUntil(() -> "Fort".equals(strength.getText()));
-        Node tipsCard = find(robot, "#tipsCard", Node.class);
-        waitUntil(tipsCard::isVisible);
-        assertThat(robot.lookup("✔ Conseil A").tryQuery()).isPresent();
-        Thread.sleep(900); // fin des animations avant la capture
-        UiTestSupport.screenshot(robot, stage, "analyze-result");
-    }
-
-    @Test
     void generateShowsPasswordUnaltered(FxRobot robot) throws Exception {
-        api.respond("/generate", 200, "{\"password\":\"a{b}\\\"c\\\\d\",\"entropy_bits\":104.87}");
+        api.respond(FakeApi.GENERATE, 200, "{\"password\":\"a{b}\\\"c\\\\d\",\"entropy_bits\":104.87}");
         robot.clickOn("#generateBtn").clickOn("#generatebtn");
 
         TextField password = find(robot, "#passwordField", TextField.class);
@@ -97,7 +85,7 @@ class MainAppUiTest {
 
     @Test
     void generateShowsApiErrorMessage(FxRobot robot) throws Exception {
-        api.respond("/generate", 400, "{\"error\":\"Message API\"}");
+        api.respond(FakeApi.GENERATE, 400, "{\"error\":\"Message API\"}");
         robot.clickOn("#generateBtn").clickOn("#generatebtn");
 
         Label error = find(robot, "#errorlabel", Label.class);
@@ -107,7 +95,7 @@ class MainAppUiTest {
 
     @Test
     void generateRequiresOneClass(FxRobot robot) throws Exception {
-        int before = api.requestCount("/generate");
+        int before = api.requestCount(FakeApi.GENERATE);
         robot.clickOn("#generateBtn");
         for (String box : new String[] {"#lowercaseCheck", "#uppercaseCheck", "#digitsCheck",
                 "#symbolsCheck"}) {
@@ -117,13 +105,13 @@ class MainAppUiTest {
 
         Label error = find(robot, "#errorlabel", Label.class);
         waitUntil(() -> error.getText().contains("Cochez au moins un type de caractères"));
-        assertThat(api.requestCount("/generate")).isEqualTo(before);
+        assertThat(api.requestCount(FakeApi.GENERATE)).isEqualTo(before);
         UiTestSupport.screenshot(robot, stage, "generate-no-class");
     }
 
     @Test
     void passphraseShownExactly(FxRobot robot) throws Exception {
-        api.respond("/generate", 200,
+        api.respond(FakeApi.GENERATE, 200,
                 "{\"password\":\"Lune Verger Abri Sol9 Talus\",\"entropy_bits\":68.2}");
         robot.clickOn("#generateBtn").clickOn("Phrase de passe").clickOn("#generatebtn");
 
@@ -134,7 +122,7 @@ class MainAppUiTest {
 
     @Test
     void copyShowsCountdown(FxRobot robot) throws Exception {
-        api.respond("/generate", 200, "{\"password\":\"abc\",\"entropy_bits\":10.0}");
+        api.respond(FakeApi.GENERATE, 200, "{\"password\":\"abc\",\"entropy_bits\":10.0}");
         robot.clickOn("#generateBtn").clickOn("#generatebtn");
         TextField password = find(robot, "#passwordField", TextField.class);
         waitUntil(() -> "abc".equals(password.getText()));
@@ -181,14 +169,98 @@ class MainAppUiTest {
         UiTestSupport.screenshot(robot, stage, "generate-passphrase-tab");
     }
 
+    /** Réponse d'analyse minimale avec un motif "dictionary" sur le premier caractère. */
+    static String analysis(int score, String level) {
+        return "{\"score\":" + score + ",\"level\":\"" + level + "\",\"guesses_log10\":2.3,"
+                + "\"crack_times\":{\"online_throttled\":{\"seconds\":7200,\"display\":\"2 heures\"},"
+                + "\"online_unthrottled\":{\"seconds\":20,\"display\":\"20 secondes\"},"
+                + "\"offline_slow\":{\"seconds\":0.02,\"display\":\"instantané\"},"
+                + "\"offline_fast\":{\"seconds\":2e-8,\"display\":\"instantané\"}},"
+                + "\"matches\":[{\"pattern\":\"dictionary\",\"i\":0,\"j\":0,\"token\":\"x\","
+                + "\"label\":\"Mot de passe courant\",\"guesses_log10\":2.3}],"
+                + "\"feedback\":{\"warning\":\"Avertissement\",\"suggestions\":[\"Conseil A\"]}}";
+    }
+
     @Test
-    void doubleClickSendsOneRequest(FxRobot robot) throws Exception {
-        int before = api.requestCount("/analyze");
-        api.respond("/analyze", 200, "{\"score\":10,\"level\":\"Faible\",\"feedback\":[]}", 500);
-        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x").doubleClickOn("#analyzeButton");
+    void analyzeShowsLiveResult(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
 
         Label strength = find(robot, "#strengthLabel", Label.class);
         waitUntil(() -> "Faible".equals(strength.getText()));
-        assertThat(api.requestCount("/analyze") - before).isEqualTo(1);
+        long filled = robot.lookup(".strength-segment").queryAll().stream()
+                .filter(n -> n.getStyleClass().contains("filled")).count();
+        assertThat(filled).isEqualTo(2);
+        assertThat(find(robot, "#offlineFastLabel", Label.class).getText()).isEqualTo("instantané");
+        assertThat(find(robot, "#onlineThrottledLabel", Label.class).getText()).isEqualTo("2 heures");
+        assertThat(find(robot, "#warningLabel", Label.class).getText()).isEqualTo("Avertissement");
+        Node tipsCard = find(robot, "#tipsCard", Node.class);
+        waitUntil(tipsCard::isVisible);
+        assertThat(robot.lookup("Conseil A").tryQuery()).isPresent();
+        assertThat(find(robot, "#matchesContainer", VBox.class).getChildren()).hasSize(1);
+        Thread.sleep(900); // fin des animations avant la capture
+        UiTestSupport.screenshot(robot, stage, "analyze-result");
+    }
+
+    @Test
+    void typingIsDebounced(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField");
+        int before = api.requestCount(FakeApi.ANALYZE);
+        robot.write("abcd");
+        Thread.sleep(800);
+        assertThat(api.requestCount(FakeApi.ANALYZE) - before).isEqualTo(1);
+    }
+
+    @Test
+    void staleAnalysisIsIgnored(FxRobot robot) throws Exception {
+        api.respondWith(FakeApi.ANALYZE, body -> body.contains("\"a\"")
+                ? new FakeApi.Reply(200, analysis(0, "Très faible"), 1500)
+                : new FakeApi.Reply(200, analysis(4, "Très fort"), 0));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("a");
+        Thread.sleep(400);
+        robot.write("b");
+
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Très fort".equals(strength.getText()));
+        Thread.sleep(1600);
+        assertThat(strength.getText()).isEqualTo("Très fort");
+    }
+
+    @Test
+    void clearingFieldResetsResult(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Faible".equals(strength.getText()));
+
+        int before = api.requestCount(FakeApi.ANALYZE);
+        robot.interact(() -> find(robot, "#passwordField", PasswordField.class).clear());
+        waitUntil(() -> strength.getText().isEmpty());
+        Thread.sleep(600);
+        assertThat(api.requestCount(FakeApi.ANALYZE)).isEqualTo(before);
+    }
+
+    @Test
+    void highlightOnlyWhenRevealed(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("xyz");
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Faible".equals(strength.getText()));
+        TextFlow flow = find(robot, "#highlightFlow", TextFlow.class);
+        assertThat(flow.isVisible()).isFalse();
+
+        robot.clickOn("#toggleVisibilityButton");
+        waitUntil(flow::isVisible);
+        assertThat(flow.getChildren()).anySatisfy(
+                n -> assertThat(n.getStyleClass()).contains("match-dictionary"));
+        UiTestSupport.screenshot(robot, stage, "analyze-highlight");
+    }
+
+    @Test
+    void generateExplainsEntropyDifference(FxRobot robot) {
+        robot.clickOn("#generateBtn");
+        assertThat(robot.lookup((Label l) -> l.getText().startsWith("Entropie exacte du tirage"))
+                .tryQuery()).isPresent();
     }
 }

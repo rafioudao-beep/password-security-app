@@ -56,6 +56,7 @@ public class GenerateController {
 
     private Timeline countdown;
     private int secondsLeft;
+    private long copyId;
 
     @FXML
     private void initialize() {
@@ -122,7 +123,7 @@ public class GenerateController {
         if (value == null || value.isEmpty()) {
             return;
         }
-        SecureClipboard.shared().copy(value);
+        copyId = SecureClipboard.shared().copy(value);
 
         if (countdown != null) {
             countdown.stop();
@@ -140,7 +141,7 @@ public class GenerateController {
             showCountdown();
             return;
         }
-        boolean cleared = SecureClipboard.shared().clearIfUnchanged();
+        boolean cleared = SecureClipboard.shared().clearIfCurrent(copyId);
         clipboardLabel.setText(cleared ? "Presse-papier effacé." : "");
     }
 

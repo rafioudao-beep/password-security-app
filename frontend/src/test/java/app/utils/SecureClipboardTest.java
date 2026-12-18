@@ -70,6 +70,19 @@ class SecureClipboardTest {
     }
 
     @Test
+    void staleCountdownDoesNotClearNewerCopy() {
+        long first = clipboard.copy("A");
+        long second = clipboard.copy("B");
+
+        // Le compte à rebours de la première copie arrive à zéro : la seconde reste.
+        assertThat(clipboard.clearIfCurrent(first)).isFalse();
+        assertThat(system.content).isEqualTo("B");
+
+        assertThat(clipboard.clearIfCurrent(second)).isTrue();
+        assertThat(system.content).isNull();
+    }
+
+    @Test
     void clearAfterIsThirtySeconds() {
         assertThat(SecureClipboard.CLEAR_AFTER).hasSeconds(30);
     }

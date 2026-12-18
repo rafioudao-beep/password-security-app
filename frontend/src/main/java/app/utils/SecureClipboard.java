@@ -15,6 +15,7 @@ public final class SecureClipboard {
 
     private final ClipboardAccess access;
     private String owned;
+    private long generation;
 
     public SecureClipboard(ClipboardAccess access) {
         this.access = Objects.requireNonNull(access);
@@ -28,9 +29,23 @@ public final class SecureClipboard {
         return shared;
     }
 
-    public void copy(String value) {
+    /**
+     * Copie la valeur.
+     *
+     * @return le numéro de cette copie, à passer à {@link #clearIfCurrent(long)}
+     */
+    public long copy(String value) {
         access.write(value);
         owned = value;
+        return ++generation;
+    }
+
+    /**
+     * Efface comme {@link #clearIfUnchanged()}, mais seulement si {@code copyId} désigne
+     * la dernière copie : le compte à rebours d'une copie plus ancienne ne fait rien.
+     */
+    public boolean clearIfCurrent(long copyId) {
+        return copyId == generation && clearIfUnchanged();
     }
 
     /**

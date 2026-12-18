@@ -133,9 +133,11 @@ class ApiClientTest {
                 .hasMessage("Réponse invalide de l'API.");
     }
 
-    @Test
-    void invalidGenerateResponseBecomesInvalidResponseError() {
-        server.createContext("/generate", ex -> reply(ex, 200, "{}"));
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"password\":\"p\"}", "{\"password\":null,\"entropy_bits\":1.0}",
+            "{\"password\":\"p\",\"entropy_bits\":null}"})
+    void invalidGenerateResponseBecomesInvalidResponseError(String body) {
+        server.createContext("/generate", ex -> reply(ex, 200, body));
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)

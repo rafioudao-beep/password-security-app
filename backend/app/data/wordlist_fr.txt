@@ -33,7 +33,6 @@ abri
 abricot
 abrupt
 abrupte
-abrutie
 absence
 absent
 absente
@@ -180,7 +179,6 @@ album
 alcazar
 alchimie
 alcool
-alcoolo
 alerte
 alezan
 alezane
@@ -427,8 +425,6 @@ asphyxie
 aspirant
 aspirante
 aspirine
-assassin
-assassine
 assaut
 assesseur
 assidu
@@ -594,7 +590,6 @@ baigneuse
 baignoire
 bail
 bain
-baiseuse
 baisse
 bajoue
 balade
@@ -812,7 +807,6 @@ bistre
 bistro
 bistrot
 bistrote
-bitte
 bitume
 bivouac
 bizarre
@@ -960,7 +954,6 @@ bourgeon
 bourgogne
 bourrade
 bourre
-bourreau
 bourrelet
 bourrin
 bourrique
@@ -996,9 +989,6 @@ branche
 brandy
 branlant
 branlante
-branle
-branlette
-branleuse
 braquage
 braqueur
 braqueuse
@@ -1124,7 +1114,6 @@ cabinet
 caboche
 cabot
 cabriolet
-caca
 cacao
 cachalot
 cachemire
@@ -1132,7 +1121,6 @@ cachet
 cachette
 cachot
 cadastre
-cadavre
 caddie
 caddy
 cadeau
@@ -1211,7 +1199,6 @@ canard
 canari
 canasson
 cancan
-cancer
 cancre
 candeur
 candidat
@@ -1249,7 +1236,6 @@ capo
 caporal
 caporale
 capot
-capote
 caprice
 capsule
 capteur
@@ -1336,7 +1322,6 @@ catapulte
 cataracte
 catch
 catho
-catin
 cauchemar
 causant
 causante
@@ -1466,7 +1451,6 @@ chasuble
 chat
 chaton
 chatoyant
-chatte
 chaud
 chaude
 chaudron
@@ -1505,8 +1489,6 @@ cheville
 chevreau
 chevreuil
 chevron
-chiant
-chiante
 chiasse
 chic
 chicane
@@ -1531,7 +1513,6 @@ chimiste
 chinois
 chinoise
 chiot
-chiotte
 chip
 chipie
 chique
@@ -1662,8 +1643,6 @@ cocon
 cocorico
 cocotier
 cocotte
-cocu
-cocue
 code
 coeur
 coffre
@@ -1787,7 +1766,6 @@ conjoint
 conjointe
 conjugal
 conjugale
-connerie
 connexion
 connu
 connue
@@ -2353,7 +2331,6 @@ dressage
 drifter
 drink
 drive
-drogue
 droit
 droite
 droiture
@@ -2409,7 +2386,6 @@ embrayage
 embrun
 embryon
 embuscade
-emmerdant
 empereur
 emphase
 empire
@@ -2509,8 +2485,6 @@ escargot
 escarpin
 escient
 esclandre
-esclavage
-esclave
 escorte
 escouade
 escrime
@@ -2729,7 +2703,6 @@ feignant
 feignante
 feint
 feinte
-fellation
 femelle
 femme
 fendu
@@ -2747,7 +2720,6 @@ fertile
 fervent
 fervente
 ferveur
-fesse
 festin
 festival
 feston
@@ -2972,8 +2944,6 @@ fourrier
 fourrure
 foutaise
 foutoir
-foutu
-foutue
 foyer
 frac
 fraction
@@ -3382,7 +3352,6 @@ guerrier
 guet
 guetteur
 guetteuse
-gueule
 gueuleton
 gueuse
 guibolle
@@ -3506,7 +3475,6 @@ home
 homicide
 hommage
 homme
-homo
 hongroise
 honneur
 honorable
@@ -3561,8 +3529,6 @@ hypnose
 hypocrite
 iceberg
 identique
-idiot
-idiote
 idiotie
 idole
 idylle
@@ -3651,7 +3617,6 @@ incartade
 incendie
 incertain
 incessant
-inceste
 incidence
 incident
 incidente
@@ -3821,7 +3786,6 @@ italienne
 ivoire
 ivre
 ivresse
-ivrogne
 jabot
 jack
 jackpot
@@ -4048,8 +4012,6 @@ lent
 lente
 lenteur
 lentille
-lesbien
-lesbienne
 lessive
 lest
 leste
@@ -4190,7 +4152,6 @@ loyal
 loyale
 loyer
 lubie
-lubrique
 lucarne
 lucide
 luciole
@@ -4416,7 +4377,6 @@ mascotte
 masculin
 masculine
 masque
-massacre
 massage
 masse
 masseur
@@ -4493,9 +4453,6 @@ merci
 mercier
 mercredi
 mercure
-merdeuse
-merdier
-merdique
 meringue
 merlan
 merle
@@ -4515,10 +4472,8 @@ meuble
 meuf
 meule
 meunier
-meurtre
 meurtri
 meurtrie
-meurtrier
 meute
 mexicain
 mexicaine
@@ -4649,8 +4604,6 @@ mondaine
 monde
 mondial
 mondiale
-mongol
-mongole
 moniteur
 monitrice
 monnaie
@@ -4708,7 +4661,6 @@ mortier
 mortuaire
 morue
 morve
-morveuse
 moscovite
 motard
 motarde
@@ -4857,9 +4809,6 @@ navette
 navire
 navrant
 navrante
-nazi
-nazie
-nazisme
 nectar
 neige
 neigeuse
@@ -4880,7 +4829,6 @@ niaiserie
 nibard
 nice
 niche
-nichon
 nickel
 nicotine
 nigaud
@@ -5062,17 +5010,13 @@ orbite
 orchestre
 ordinaire
 ordre
-ordure
-ordurier
 oreille
 oreiller
 organdi
 organe
 organique
 organisme
-orgasme
 orge
-orgie
 orgue
 orgueil
 orient
@@ -5418,7 +5362,6 @@ personnel
 persuasif
 perte
 pertinent
-perverse
 pesant
 pesante
 pesanteur
@@ -5501,7 +5444,6 @@ pionnier
 pipe
 pipeau
 pipelette
-pipi
 piquant
 piquante
 pique
@@ -5514,7 +5456,6 @@ pire
 pirogue
 pirouette
 piscine
-pisse
 pissenlit
 pistache
 piste
@@ -5605,8 +5546,6 @@ pluriel
 pluvieuse
 pneu
 pneumonie
-pochard
-pocharde
 poche
 pochette
 podium
@@ -5637,8 +5576,6 @@ poitrail
 poitrine
 poivre
 poivron
-poivrot
-poivrote
 poker
 polaire
 polar
@@ -5682,7 +5619,6 @@ porche
 porcherie
 pore
 poreuse
-porno
 porridge
 port
 portable
@@ -5949,8 +5885,6 @@ rachat
 racial
 raciale
 racine
-racisme
-raciste
 racket
 raclement
 raclette
@@ -6236,8 +6170,6 @@ rire
 risette
 risible
 risque
-rital
-ritale
 rite
 rituel
 rituelle
@@ -6377,7 +6309,6 @@ sacoche
 sacrement
 sacrifice
 sacristie
-sadique
 sadisme
 safari
 safran
@@ -6577,7 +6508,6 @@ seul
 seule
 seulet
 seulette
-sexe
 sexuel
 sexuelle
 seyant
@@ -6597,7 +6527,6 @@ siamoise
 sibyllin
 sibylline
 sicilien
-sida
 sienne
 sierra
 sieste
@@ -6795,7 +6724,6 @@ spectrale
 spectre
 speech
 speed
-sperme
 spider
 spirale
 spirituel
@@ -6880,8 +6808,6 @@ successif
 succion
 succulent
 sucette
-suceur
-suceuse
 sucre
 sucrerie
 sucrier
@@ -6891,7 +6817,6 @@ suffisant
 suffocant
 suffrage
 suggestif
-suicide
 suie
 suif
 suintant
@@ -7002,7 +6927,6 @@ tapage
 tapageur
 tapageuse
 tape
-tapin
 tapioca
 tapissier
 taquin
@@ -7095,7 +7019,6 @@ tertre
 tesson
 test
 testament
-testicule
 texte
 textile
 texture
@@ -7205,7 +7128,6 @@ tortilla
 tortore
 tortue
 tortueuse
-torture
 torve
 toscan
 toscane
@@ -7280,7 +7202,6 @@ trapu
 trapue
 trauma
 travail
-travelo
 traverse
 traversin
 travesti
@@ -7366,7 +7287,6 @@ tuant
 tuante
 tuba
 tube
-tuerie
 tueur
 tueuse
 tuile
@@ -7443,9 +7363,6 @@ vacherie
 vacillant
 vagabond
 vagabonde
-vagin
-vaginal
-vaginale
 vague
 vaillance
 vaillant
@@ -7626,14 +7543,12 @@ vinaigre
 vinasse
 vineuse
 vingtaine
-viol
 violation
 violence
 violent
 violente
 violet
 violette
-violeur
 violon
 vioque
 virage
@@ -7713,8 +7628,6 @@ voltigeur
 volubile
 volume
 volute
-vomi
-vomissure
 vorace
 vote
 vouivre

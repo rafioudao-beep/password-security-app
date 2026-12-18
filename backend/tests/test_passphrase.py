@@ -9,7 +9,98 @@ from app.services.passphrase import (
     passphrase_entropy_bits,
 )
 
-WORDLIST_SIZE = 7769
+WORDLIST_SIZE = 7682
+
+# Mots retirés de la liste d'origine : grossiers, sexuels, injurieux ou trop chargés.
+EXCLUDED_WORDS = {
+    "abrutie",
+    "alcoolo",
+    "assassin",
+    "assassine",
+    "baiseuse",
+    "bitte",
+    "bourreau",
+    "branle",
+    "branlette",
+    "branleuse",
+    "caca",
+    "cadavre",
+    "cancer",
+    "capote",
+    "catin",
+    "chatte",
+    "chiant",
+    "chiante",
+    "chiotte",
+    "cocu",
+    "cocue",
+    "connerie",
+    "drogue",
+    "emmerdant",
+    "esclavage",
+    "esclave",
+    "fellation",
+    "fesse",
+    "foutu",
+    "foutue",
+    "gueule",
+    "homo",
+    "idiot",
+    "idiote",
+    "inceste",
+    "ivrogne",
+    "lesbien",
+    "lesbienne",
+    "lubrique",
+    "massacre",
+    "merdeuse",
+    "merdier",
+    "merdique",
+    "meurtre",
+    "meurtrier",
+    "mongol",
+    "mongole",
+    "morveuse",
+    "nazi",
+    "nazie",
+    "nazisme",
+    "nichon",
+    "ordure",
+    "ordurier",
+    "orgasme",
+    "orgie",
+    "perverse",
+    "pipi",
+    "pisse",
+    "pochard",
+    "pocharde",
+    "poivrot",
+    "poivrote",
+    "porno",
+    "racisme",
+    "raciste",
+    "rital",
+    "ritale",
+    "sadique",
+    "sexe",
+    "sida",
+    "sperme",
+    "suceur",
+    "suceuse",
+    "suicide",
+    "tapin",
+    "testicule",
+    "torture",
+    "travelo",
+    "tuerie",
+    "vagin",
+    "vaginal",
+    "vaginale",
+    "viol",
+    "violeur",
+    "vomi",
+    "vomissure",
+}
 
 
 def test_wordlist_is_clean():
@@ -17,6 +108,10 @@ def test_wordlist_is_clean():
     assert len(words) == WORDLIST_SIZE
     assert len(set(words)) == WORDLIST_SIZE
     assert all(re.fullmatch(r"[a-z]{4,9}", w) for w in words)
+
+
+def test_offensive_words_are_excluded():
+    assert EXCLUDED_WORDS.isdisjoint(load_wordlist())
 
 
 def test_passphrase_has_requested_words():

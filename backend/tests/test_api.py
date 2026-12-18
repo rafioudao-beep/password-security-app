@@ -121,7 +121,7 @@ def test_generate_passphrase(client):
     data = res.get_json()
     assert res.status_code == 200
     assert len(data["password"].split(" ")) == 5
-    assert data["entropy_bits"] == 64.6
+    assert data["entropy_bits"] == 64.5
 
 
 @pytest.mark.parametrize(

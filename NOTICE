@@ -14,7 +14,9 @@ backend/app/data/wordlist_fr.txt
   Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
   https://creativecommons.org/licenses/by-sa/4.0/
   Changes: dice index column removed; only words matching [a-z]{4,9}
-  kept (7 entries removed). This file is distributed under CC BY-SA 4.0.
+  kept (7 entries removed); 87 vulgar, sexual, insulting or distressing
+  words removed (listed in backend/tests/test_passphrase.py), leaving
+  7 682 words. This file is distributed under CC BY-SA 4.0.
 
 backend/app/data/commonpassword.txt
   List of common passwords written for this project (MIT License).

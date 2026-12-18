@@ -162,6 +162,22 @@
 }
 
 
+.options-box {
+    -fx-padding: 12 4 4 4;
+}
+
+.entropy-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #564aa3;
+}
+
+.hint-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #666;
+}
+
+
 /* Page d'analyse */
 
 /* ProgressBar - conteneur */

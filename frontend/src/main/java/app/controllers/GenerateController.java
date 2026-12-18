@@ -1,82 +1,110 @@
 package app.controllers;
 
+import static app.utils.StyleSetter.setErrorStyle;
+import static app.utils.StyleSetter.setLoadingStyle;
+
 import app.services.ApiClient;
+import app.services.dto.GenerateResponse;
+import app.services.dto.PassphraseOptions;
 import app.services.dto.PasswordOptions;
+import app.utils.EntropyFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-
-import static app.utils.StyleSetter.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
 
 public class GenerateController {
 
-    @FXML private TextField lengthField;
+    /** Libellés affichés → séparateurs envoyés à l'API. */
+    private static final Map<String, String> SEPARATORS = new LinkedHashMap<>();
+
+    static {
+        SEPARATORS.put("Tiret (-)", "-");
+        SEPARATORS.put("Point (.)", ".");
+        SEPARATORS.put("Espace", " ");
+        SEPARATORS.put("Tiret bas (_)", "_");
+    }
+
+    @FXML private TabPane modeTabs;
+    @FXML private Spinner<Integer> lengthSpinner;
+    @FXML private CheckBox lowercaseCheck;
+    @FXML private CheckBox uppercaseCheck;
+    @FXML private CheckBox digitsCheck;
+    @FXML private CheckBox symbolsCheck;
+    @FXML private CheckBox ambiguousCheck;
+    @FXML private Spinner<Integer> wordsSpinner;
+    @FXML private ChoiceBox<String> separatorChoice;
+    @FXML private CheckBox capitalizeCheck;
+    @FXML private CheckBox addDigitCheck;
+    @FXML private Button generatebtn;
     @FXML private TextField passwordField;
+    @FXML private Label entropyLabel;
     @FXML private Label errorlabel;
 
+    @FXML
+    private void initialize() {
+        lengthSpinner.setValueFactory(new IntegerSpinnerValueFactory(8, 64, 16));
+        wordsSpinner.setValueFactory(new IntegerSpinnerValueFactory(4, 10, 6));
+        separatorChoice.getItems().setAll(SEPARATORS.keySet());
+        separatorChoice.getSelectionModel().selectFirst();
+    }
+
+    private boolean passphraseMode() {
+        return modeTabs.getSelectionModel().getSelectedIndex() == 1;
+    }
 
     @FXML
-    private void generatePassword() {
-        String lengthText = lengthField.getText();
-
-        // Vérifier si le champ de longueur est vide
-        if (lengthText.isEmpty()) {
-            setErrorStyle(errorlabel, "❌ Veuillez entrer la longueur du mot de passe.");
+    private void generate() {
+        if (!passphraseMode() && !(lowercaseCheck.isSelected() || uppercaseCheck.isSelected()
+                || digitsCheck.isSelected() || symbolsCheck.isSelected())) {
+            setErrorStyle(errorlabel, "❌ Cochez au moins un type de caractères.");
             return;
         }
 
-        int length; 
+        PasswordOptions passwordOptions = new PasswordOptions(lengthSpinner.getValue(),
+                lowercaseCheck.isSelected(), uppercaseCheck.isSelected(),
+                digitsCheck.isSelected(), symbolsCheck.isSelected(),
+                ambiguousCheck.isSelected());
+        PassphraseOptions passphraseOptions = new PassphraseOptions(wordsSpinner.getValue(),
+                SEPARATORS.get(separatorChoice.getValue()), capitalizeCheck.isSelected(),
+                addDigitCheck.isSelected());
+        boolean passphrase = passphraseMode();
 
-        // Validation utilisateur (UI / synchro)
-        try {
-
-            length = Integer.parseInt(lengthText);
-
-            if (length < 12 || length > 32) {
-                setErrorStyle(errorlabel, "❌ La longueur doit être comprise entre 12 et 32.");
-                return;
-            }
-
-        } catch (NumberFormatException e) {
-            setErrorStyle(errorlabel, "❌ Veuillez entrer un nombre.");
-            return;
-        }
-
-
-        // Feedback utilisateur
         setLoadingStyle(errorlabel, "⏳ Génération en cours...");
         passwordField.clear();
+        entropyLabel.setText("");
+        generatebtn.setDisable(true);
 
-
-        // Appel API dans un thread (pour ne pas bloquer l'UI)
         Thread worker = new Thread(() -> {
             try {
-                String password = ApiClient.getDefault()
-                        .generatePassword(new PasswordOptions(length, true, true, true, true, false))
-                        .password();
-
+                ApiClient api = ApiClient.getDefault();
+                GenerateResponse response = passphrase
+                        ? api.generatePassphrase(passphraseOptions)
+                        : api.generatePassword(passwordOptions);
                 Platform.runLater(() -> {
-                    if (password == null) {
-                        setErrorStyle(errorlabel, "❌ Réponse invalide de l'API.");
-                        return;
-                    }
-                    passwordField.setText(password);
+                    passwordField.setText(response.password());
+                    entropyLabel.setText(EntropyFormat.format(response.entropyBits()));
                     errorlabel.setText("");
                 });
-
             } catch (ApiClient.ApiException e) {
                 Platform.runLater(() -> setErrorStyle(errorlabel, "❌ " + e.getMessage()));
             } catch (Exception e) {
                 Platform.runLater(() ->
-                    setErrorStyle(errorlabel, "❌ Impossible de joindre l'API Flask.")
-                );
+                        setErrorStyle(errorlabel, "❌ Impossible de joindre l'API Flask."));
                 e.printStackTrace();
+            } finally {
+                Platform.runLater(() -> generatebtn.setDisable(false));
             }
         });
         worker.setDaemon(true); // ne bloque pas la fermeture de l'application
         worker.start();
-
     }
-
-
 }

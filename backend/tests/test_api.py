@@ -58,3 +58,25 @@ def test_analyze_rejects_invalid_password(client, password):
 def test_feedback_keeps_accents(client):
     res = client.post("/analyze", json={"password": "abc"})
     assert "é" in res.get_data(as_text=True)
+
+
+def test_foreign_host_header_is_rejected(client):
+    res = client.post("/analyze", json={"password": "x"}, headers={"Host": "evil.example"})
+    assert res.status_code == 400
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1:5000", "localhost:5000"])
+def test_local_host_headers_are_accepted(client, host):
+    res = client.post("/analyze", json={"password": "x"}, headers={"Host": host})
+    assert res.status_code == 200
+
+
+def test_oversized_body_is_rejected(client):
+    res = client.post("/analyze", data='{"password": "' + "a" * 20000 + '"}', content_type="application/json")
+    assert res.status_code == 413
+    assert "error" in res.get_json()
+
+
+def test_non_json_content_type_is_rejected(client):
+    res = client.post("/analyze", data='{"password": "x"}', content_type="text/plain")
+    assert res.status_code == 400

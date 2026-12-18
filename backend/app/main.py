@@ -15,6 +15,8 @@ app = Flask(__name__)
 app.json.ensure_ascii = False
 # Reject oversized request bodies.
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+# Only answer to local host names (protects against DNS rebinding).
+app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
 
 
 def error(message: str, status: int = 400):

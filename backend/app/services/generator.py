@@ -1,20 +1,24 @@
 import secrets
 import string
 
-def generate_password(length=12):
-   
-    if length < 4:
-        raise ValueError("Minimum 4 caractères.")
-    
-    characters = string.ascii_letters + string.digits + string.punctuation
-    
-    while True:
-        password = ''.join(secrets.choice(characters) for _ in range(length))
-        if (any(c.islower() for c in password) 
-            and any(c.isupper() for c in password) 
-            and any(c.isdigit() for c in password) 
-            and any(c in string.punctuation for c in password)):
-            break
-        
-    return password
+MIN_LENGTH = 4
 
+CHARACTER_CLASSES = (
+    string.ascii_lowercase,
+    string.ascii_uppercase,
+    string.digits,
+    string.punctuation,
+)
+
+
+def generate_password(length: int = 16) -> str:
+    """Return a random password containing at least one character of each class."""
+    if length < MIN_LENGTH:
+        raise ValueError(f"Minimum {MIN_LENGTH} caractères.")
+
+    characters = "".join(CHARACTER_CLASSES)
+
+    while True:
+        password = "".join(secrets.choice(characters) for _ in range(length))
+        if all(any(c in cls for c in password) for cls in CHARACTER_CLASSES):
+            return password

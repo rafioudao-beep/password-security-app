@@ -1,0 +1,60 @@
+import pytest
+
+from app.main import app
+
+
+@pytest.fixture
+def client():
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def test_generate_returns_password_of_requested_length(client):
+    res = client.post("/generate", json={"length": 20})
+    assert res.status_code == 200
+    assert len(res.get_json()["password"]) == 20
+
+
+def test_generate_uses_default_length(client):
+    res = client.post("/generate", json={})
+    assert res.status_code == 200
+    assert len(res.get_json()["password"]) == 16
+
+
+@pytest.mark.parametrize("length", ["abc", 12.5, True, None, [], 7, 129, 10**9])
+def test_generate_rejects_invalid_length(client, length):
+    res = client.post("/generate", json={"length": length})
+    assert res.status_code == 400
+    assert "error" in res.get_json()
+
+
+@pytest.mark.parametrize("path", ["/generate", "/analyze"])
+def test_endpoints_reject_missing_or_invalid_json(client, path):
+    assert client.post(path).status_code == 400
+    assert client.post(path, data="not json", content_type="application/json").status_code == 400
+    assert client.post(path, json=["a", "list"]).status_code == 400
+
+
+def test_analyze_returns_score_level_and_feedback(client):
+    res = client.post("/analyze", json={"password": "Un1qu3&Str0ng#Kiwi"})
+    assert res.status_code == 200
+    body = res.get_json()
+    assert set(body) == {"score", "level", "feedback"}
+    assert 0 <= body["score"] <= 100
+
+
+def test_analyze_accepts_backslashes_and_quotes(client):
+    res = client.post("/analyze", json={"password": 'ab\\"cd\\'})
+    assert res.status_code == 200
+
+
+@pytest.mark.parametrize("password", ["", None, 123, "x" * 257])
+def test_analyze_rejects_invalid_password(client, password):
+    res = client.post("/analyze", json={"password": password})
+    assert res.status_code == 400
+    assert "error" in res.get_json()
+
+
+def test_feedback_keeps_accents(client):
+    res = client.post("/analyze", json={"password": "abc"})
+    assert "é" in res.get_data(as_text=True)

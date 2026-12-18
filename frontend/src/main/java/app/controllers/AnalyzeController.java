@@ -63,11 +63,11 @@ public class AnalyzeController {
 
         Thread worker = new Thread(() -> {
             try {
-                AnalyzeResponse result = ApiClient.getDefault().analyze(password);
+                AnalyzeResponse result = ApiClient.getDefault().analyzeAsync(password).get(); // temporary until the live screen
 
                 int score = result.score();
                 String level = result.level() == null ? "" : result.level().toLowerCase();
-                List<String> tips = result.feedback() == null ? List.of() : result.feedback();
+                List<String> tips = result.feedback().suggestions();
 
                 Platform.runLater(() -> {
                     analyzeButton.setDisable(false);
@@ -101,10 +101,12 @@ public class AnalyzeController {
                     displayTips(tips);
                 });
 
-            } catch (ApiClient.ApiException e) {
+            } catch (java.util.concurrent.ExecutionException e) {
+                String message = e.getCause() instanceof ApiClient.ApiException api
+                        ? api.getMessage() : "Impossible de joindre l'API Flask.";
                 Platform.runLater(() -> {
                     analyzeButton.setDisable(false);
-                    showError("❌ " + e.getMessage());
+                    showError("❌ " + message);
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> {

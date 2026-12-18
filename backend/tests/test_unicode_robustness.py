@@ -54,3 +54,9 @@ def test_lone_surrogate_returns_json(client):
     )
     assert res.status_code in (200, 400, 500)
     json.loads(res.get_data(as_text=True))
+
+
+def test_foreign_host_is_rejected_with_json(client):
+    res = client.post("/api/v2/analyze", json={"password": "x"}, headers={"Host": "evil.example"})
+    assert res.status_code == 400
+    assert "error" in res.get_json()

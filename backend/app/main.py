@@ -1,6 +1,7 @@
 import os
 
 from flask import Flask, request
+from werkzeug.exceptions import HTTPException
 
 from app.api_v2 import api_v2, error
 
@@ -19,6 +20,12 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 # Only answer to local host names (protects against DNS rebinding).
 app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
 app.register_blueprint(api_v2)
+
+
+@app.errorhandler(HTTPException)
+def http_error(exc):
+    # Any other HTTP error (untrusted host, malformed request...) also answers in JSON.
+    return error("Requête invalide.", exc.code or 400)
 
 
 @app.errorhandler(404)

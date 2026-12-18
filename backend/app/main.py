@@ -3,7 +3,7 @@ import os
 from flask import Flask, jsonify, request
 
 from app.services.analyzer import check_password_strength
-from app.services.generator import generate_password
+from app.services.generator import entropy_bits, generate_password, password_alphabet
 
 MIN_GENERATED_LENGTH = 8
 MAX_GENERATED_LENGTH = 128
@@ -28,11 +28,25 @@ def read_json_object():
     return data if isinstance(data, dict) else None
 
 
+PASSWORD_FLAGS = ("lowercase", "uppercase", "digits", "symbols", "exclude_ambiguous")
+FLAG_DEFAULTS = {"lowercase": True, "uppercase": True, "digits": True, "symbols": True}
+
+
+def read_bool(data: dict, key: str, default: bool) -> bool | None:
+    """Return the boolean value of `key`, its default if absent, or None if invalid."""
+    value = data.get(key, default)
+    return value if isinstance(value, bool) else None
+
+
 @app.route("/generate", methods=["POST"])
 def generate():
     data = read_json_object()
     if data is None:
         return error("Corps JSON invalide : un objet est attendu.")
+
+    mode = data.get("mode", "password")
+    if mode != "password":
+        return error("'mode' doit valoir 'password'.")
 
     length = data.get("length", DEFAULT_GENERATED_LENGTH)
     # bool is a subclass of int in Python, so exclude it explicitly.
@@ -43,7 +57,18 @@ def generate():
             f"'length' doit être compris entre {MIN_GENERATED_LENGTH} et {MAX_GENERATED_LENGTH}."
         )
 
-    return jsonify({"password": generate_password(length)})
+    options = {}
+    for key in PASSWORD_FLAGS:
+        value = read_bool(data, key, FLAG_DEFAULTS.get(key, False))
+        if value is None:
+            return error(f"'{key}' doit être un booléen.")
+        options[key] = value
+    if not any(options[key] for key in FLAG_DEFAULTS):
+        return error("Au moins un type de caractères doit être choisi.")
+
+    password = generate_password(length, **options)
+    entropy = entropy_bits(len(password_alphabet(**options)), length)
+    return jsonify({"password": password, "entropy_bits": round(entropy, 1)})
 
 
 @app.route("/analyze", methods=["POST"])

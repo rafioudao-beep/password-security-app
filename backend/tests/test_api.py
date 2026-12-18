@@ -82,3 +82,35 @@ def test_oversized_body_is_rejected(client):
 def test_non_json_content_type_is_rejected(client):
     res = client.post("/analyze", data='{"password": "x"}', content_type="text/plain")
     assert res.status_code == 400
+
+
+def test_generate_returns_entropy(client):
+    res = client.post("/generate", json={"length": 16})
+    assert res.get_json()["entropy_bits"] == 104.9
+
+
+def test_generate_digits_only(client):
+    body = {"length": 12, "lowercase": False, "uppercase": False, "symbols": False}
+    res = client.post("/generate", json=body)
+    data = res.get_json()
+    assert res.status_code == 200
+    assert data["password"].isdigit()
+    assert data["entropy_bits"] == 39.9
+
+
+def test_generate_rejects_no_class(client):
+    body = {"lowercase": False, "uppercase": False, "digits": False, "symbols": False}
+    res = client.post("/generate", json=body)
+    assert res.status_code == 400
+    assert "error" in res.get_json()
+
+
+@pytest.mark.parametrize("value", ["yes", 1, None])
+def test_generate_rejects_non_bool_flag(client, value):
+    res = client.post("/generate", json={"symbols": value})
+    assert res.status_code == 400
+
+
+def test_generate_rejects_unknown_mode(client):
+    res = client.post("/generate", json={"mode": "pin"})
+    assert res.status_code == 400

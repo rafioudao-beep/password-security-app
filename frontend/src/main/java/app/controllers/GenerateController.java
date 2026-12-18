@@ -8,8 +8,11 @@ import app.services.dto.GenerateResponse;
 import app.services.dto.PassphraseOptions;
 import app.services.dto.PasswordOptions;
 import app.utils.EntropyFormat;
+import app.utils.SecureClipboard;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -20,6 +23,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
+import javafx.util.Duration;
 
 public class GenerateController {
 
@@ -48,6 +52,10 @@ public class GenerateController {
     @FXML private TextField passwordField;
     @FXML private Label entropyLabel;
     @FXML private Label errorlabel;
+    @FXML private Label clipboardLabel;
+
+    private Timeline countdown;
+    private int secondsLeft;
 
     @FXML
     private void initialize() {
@@ -106,5 +114,38 @@ public class GenerateController {
         });
         worker.setDaemon(true); // ne bloque pas la fermeture de l'application
         worker.start();
+    }
+
+    @FXML
+    private void copyPassword() {
+        String value = passwordField.getText();
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        SecureClipboard.shared().copy(value);
+
+        if (countdown != null) {
+            countdown.stop();
+        }
+        secondsLeft = (int) SecureClipboard.CLEAR_AFTER.toSeconds();
+        showCountdown();
+        countdown = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
+        countdown.setCycleCount(secondsLeft);
+        countdown.play();
+    }
+
+    private void tick() {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+            showCountdown();
+            return;
+        }
+        boolean cleared = SecureClipboard.shared().clearIfUnchanged();
+        clipboardLabel.setText(cleared ? "Presse-papier effacé." : "");
+    }
+
+    private void showCountdown() {
+        clipboardLabel.setText(
+                "Copié. Effacement du presse-papier dans " + secondsLeft + " s.");
     }
 }

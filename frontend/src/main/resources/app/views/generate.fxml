@@ -63,9 +63,10 @@
                            HBox.hgrow="ALWAYS"
                            promptText="Le résultat s'affiche ici"
                            styleClass="password-field"/>
-                <Button text="📋" fx:id="copyButton" styleClass="copy-btn"
+                <Button text="📋" fx:id="copyButton" styleClass="copy-btn" onAction="#copyPassword"
                         accessibleText="Copier"/>
             </HBox>
+            <Label fx:id="clipboardLabel" styleClass="hint-label"/>
             <Label fx:id="entropyLabel" styleClass="entropy-label"/>
             <Label text="Plus l'entropie est élevée, plus le mot de passe est long à deviner."
                    styleClass="hint-label" wrapText="true"/>

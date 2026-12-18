@@ -131,6 +131,20 @@ class MainAppUiTest {
     }
 
     @Test
+    void copyShowsCountdown(FxRobot robot) throws Exception {
+        api.respond("/generate", 200, "{\"password\":\"abc\",\"entropy_bits\":10.0}");
+        robot.clickOn("#generateBtn").clickOn("#generatebtn");
+        TextField password = find(robot, "#passwordField", TextField.class);
+        waitUntil(() -> "abc".equals(password.getText()));
+
+        robot.clickOn("#copyButton");
+
+        Label status = find(robot, "#clipboardLabel", Label.class);
+        waitUntil(() -> status.getText().startsWith("Copié. Effacement du presse-papier dans 30 s"));
+        UiTestSupport.screenshot(robot, stage, "generate-copied");
+    }
+
+    @Test
     void spinnersAreNotEditable(FxRobot robot) {
         robot.clickOn("#generateBtn");
         assertThat(find(robot, "#lengthSpinner", Spinner.class).isEditable()).isFalse();

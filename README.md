@@ -26,9 +26,9 @@ Application client-serveur pour :
 ## Fonctionnalités
 
 ### Génération de mots de passe
-- Longueur configurable
-- Caractères spéciaux inclus/exclus
-- Mots de passe complexes et sécurisés
+- Longueur configurable (12 à 32 caractères dans l'interface, 8 à 128 via l'API)
+- Au moins une minuscule, une majuscule, un chiffre et un caractère spécial
+- Tirage cryptographiquement sûr (module `secrets`)
 
 ### Analyse de robustesse
 - Vérification contre les mots de passe communs
@@ -44,35 +44,53 @@ Application client-serveur pour :
 ### Backend
 ```bash
 cd backend
-pip install -r requirements.txt
-python app/main.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt      # Windows : .venv\Scripts\pip
+python -m app.main                             # API sur http://127.0.0.1:5000
 ```
 
+Mode debug (développement uniquement) : définir `FLASK_DEBUG=1` avant le lancement.
+
 ### Frontend
-```bash
+Prérequis : JDK 17+ et le SDK JavaFX 17, placé dans `frontend/lib/javafx-sdk-17.0.18/`
+ou indiqué par la variable d'environnement `JAVAFX_LIB`.
+
+```powershell
 cd frontend
-# Configuration Java et JavaFX requise
-# Lancer via IDE ou script build.ps1
+./build.ps1    # compile, copie les ressources et lance l'application
+```
+
+L'API doit tourner avant de lancer l'interface.
+
+## Tests
+
+```bash
+cd backend
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
 ```
 
 ## API Endpoints
 
 ### Génération
 - **POST** `/generate`
-- **Body**: `{ "length": 12 }`
+- **Body**: `{ "length": 16 }` (entier entre 8 et 128, 16 par défaut)
 - **Response**: `{ "password": "generated_password" }`
 
 ### Analyse
 - **POST** `/analyze`
-- **Body**: `{ "password": "password_to_check" }`
-- **Response**: Analyse détaillée
+- **Body**: `{ "password": "password_to_check" }` (1 à 256 caractères)
+- **Response**: `{ "score": 0-100, "level": "Faible" | "Moyen" | "Fort", "feedback": ["conseil", ...] }`
+
+### Erreurs
+Une entrée invalide renvoie le code **400** et `{ "error": "message" }`.
 
 ## Technologies
 
 - **Backend**: Python 3, Flask
 - **Frontend**: Java 17, JavaFX 17, FXML, CSS
 - **Communication**: API REST JSON
-- **Packaging**: JAR avec bibliothèques incluses
+- **Tests**: pytest
 
 ## Structure des fichiers
 
@@ -86,7 +104,9 @@ password_security_app/
 │   │   │   └── analyzer.py
 │   │   └── utils/
 │   │       └── passwd_checker.py
-│   └── requirements.txt
+│   ├── tests/
+│   ├── requirements.txt
+│   └── requirements-dev.txt
 ├── frontend/
 │   ├── src/app/
 │   │   ├── MainApp.java
@@ -99,21 +119,6 @@ password_security_app/
 │   │   └── images/
 │   └── lib/
 └── README.md
-```
-
-## Développement
-
-### Lancer le backend
-```bash
-cd backend
-python app/main.py
-```
-
-### Lancer le frontend
-```bash
-cd frontend
-# Via IDE 
-# ou via script PowerShell
 ```
 
 ## Notes

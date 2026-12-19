@@ -1,3 +1,4 @@
+import hmac
 import os
 
 from flask import Flask, request
@@ -19,7 +20,22 @@ app.json.ensure_ascii = False
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 # Only answer to local host names (protects against DNS rebinding).
 app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
+# Session token shared with the desktop client; None refuses every request.
+app.config["API_TOKEN"] = None
 app.register_blueprint(api_v2)
+
+
+@app.before_request
+def require_token():
+    """Only the client that started the API may use it (see docs/THREAT_MODEL.md)."""
+    expected = app.config.get("API_TOKEN")
+    header = request.headers.get("Authorization", "")
+    scheme, _, given = header.partition(" ")
+    if not expected or scheme != "Bearer" or not given:
+        return error("Jeton manquant ou invalide.", 401)
+    if not hmac.compare_digest(given.encode("utf-8"), expected.encode("utf-8")):
+        return error("Jeton manquant ou invalide.", 401)
+    return None
 
 
 @app.errorhandler(HTTPException)

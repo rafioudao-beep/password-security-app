@@ -60,7 +60,17 @@ class MainAppUiTest {
     @Test
     void homeScreenIsShownAtStartup(FxRobot robot, TestInfo info) {
         assertThat(robot.lookup("Unbreakable Password").tryQuery()).isPresent();
-        assertThat(robot.lookup("👋 Bienvenue sur Unbreakable Password App").tryQuery()).isPresent();
+        assertThat(robot.lookup("Générez des mots de passe solides et vérifiez ceux que vous utilisez déjà, "
+                + "sans qu'ils quittent votre ordinateur.").tryQuery()).isPresent();
+        Label habits = robot.lookup("Trois habitudes").queryAs(Label.class);
+        var bounds = habits.localToScene(habits.getBoundsInLocal());
+        assertThat(bounds.getMaxY()).as("habitudes visibles sans défiler").isLessThan(600);
+        for (String tileText : new String[] {"Un mot de passe ou une phrase de passe, tiré au hasard.",
+                "Le temps qu'il faudrait pour le deviner, et s'il a déjà fuité."}) {
+            Text shown = (Text) robot.lookup(tileText).queryAs(Label.class).lookup(".text");
+            assertThat(shown.getText()).as("texte de tuile non coupé").isEqualTo(tileText);
+        }
+        assertThat(robot.lookup("Utilisez un mot de passe différent pour chaque compte.").tryQuery()).isPresent();
         UiTestSupport.screenshot(robot, stage, "home");
     }
 
@@ -96,6 +106,55 @@ class MainAppUiTest {
         assertThat(toggle.getText()).isEqualTo("Thème clair");
         assertThat(ThemeManager.shared().current()).isEqualTo(ThemeManager.Theme.DARK);
         UiTestSupport.screenshot(robot, stage, "shell-dark");
+    }
+
+    private static boolean isEmoji(int cp) {
+        return (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)
+                || (cp >= 0x2300 && cp <= 0x23FF) || (cp >= 0x2B00 && cp <= 0x2BFF) || cp == 0xFE0F;
+    }
+
+    private void assertNoEmojiOnScreen(FxRobot robot, String screen) {
+        robot.lookup(n -> n instanceof javafx.scene.control.Labeled || n instanceof Text).queryAll().forEach(n -> {
+            String text = n instanceof Text t ? t.getText() : ((javafx.scene.control.Labeled) n).getText();
+            if (text != null) {
+                assertThat(text.codePoints().filter(MainAppUiTest::isEmoji).count())
+                        .as(screen + " : " + text).isZero();
+            }
+        });
+    }
+
+    @Test
+    void noEmojiInScreens(FxRobot robot) {
+        assertNoEmojiOnScreen(robot, "Accueil");
+        robot.clickOn("#generateBtn");
+        for (String id : new String[] {"#lowercaseCheck", "#uppercaseCheck", "#digitsCheck", "#symbolsCheck"}) {
+            robot.clickOn(id);
+        }
+        robot.clickOn("#generatebtn");
+        assertThat(find(robot, "#errorlabel", Label.class).getText()).isNotBlank();
+        assertNoEmojiOnScreen(robot, "Générer");
+        robot.clickOn("#analyzeBtn");
+        assertNoEmojiOnScreen(robot, "Analyser");
+        robot.clickOn("#securityBtn");
+        assertNoEmojiOnScreen(robot, "Sécurité");
+    }
+
+    @Test
+    void noEmojiInSources() throws Exception {
+        try (var files = java.nio.file.Files.walk(java.nio.file.Path.of("src", "main"))) {
+            for (var file : files.filter(f -> f.toString().matches(".*\\.(java|fxml|css)$")).toList()) {
+                String text = java.nio.file.Files.readString(file);
+                assertThat(text.codePoints().filter(MainAppUiTest::isEmoji).count()).as(file.toString()).isZero();
+            }
+        }
+    }
+
+    @Test
+    void copyButtonHasAccessibleText(FxRobot robot) {
+        robot.clickOn("#generateBtn");
+        Button copy = find(robot, "#copyButton", Button.class);
+        assertThat(copy.getGraphic()).isInstanceOf(SVGPath.class);
+        assertThat(copy.getAccessibleText()).isEqualTo("Copier le mot de passe");
     }
 
     @Test

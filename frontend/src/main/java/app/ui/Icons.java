@@ -1,5 +1,7 @@
 package app.ui;
 
+import javafx.geometry.Pos;
+import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
 /**
@@ -16,6 +18,16 @@ public final class Icons {
         svg.setContent(path);
         svg.getStyleClass().add("icon");
         return svg;
+    }
+
+    /** Place l'icône dans un carré de 20 × 20 pour que toutes occupent la même place. */
+    public static StackPane boxed(SVGPath icon) {
+        StackPane box = new StackPane(icon);
+        box.setAlignment(Pos.CENTER);
+        box.setMinSize(20, 20);
+        box.setPrefSize(20, 20);
+        box.setMaxSize(20, 20);
+        return box;
     }
 
     public static SVGPath home() {

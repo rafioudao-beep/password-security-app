@@ -39,8 +39,8 @@ public class AnalyzeController {
             "Vérification des fuites indisponible : l'analyse locale reste complète.";
     private static final String[] BREACH_CLASSES =
             {"breach-found", "breach-ok", "breach-unavailable", "breach-pending"};
-    private static final String INVALID_RESPONSE = "❌ Réponse invalide de l'API.";
-    private static final String API_DOWN = "❌ Impossible de joindre l'API Flask.";
+    private static final String INVALID_RESPONSE = "Réponse invalide de l'API.";
+    private static final String API_DOWN = "Impossible de joindre l'API Flask.";
     private static final String[] LEVEL_CLASSES =
             {"level-0", "level-1", "level-2", "level-3", "level-4"};
 
@@ -223,7 +223,7 @@ public class AnalyzeController {
                 Throwable cause = error instanceof CompletionException && error.getCause() != null
                         ? error.getCause() : error;
                 showError(cause instanceof ApiClient.ApiException
-                        ? "❌ " + cause.getMessage() : API_DOWN);
+                        ? cause.getMessage() : API_DOWN);
             } else if (result.score() < 0 || result.score() > 4) {
                 showError(INVALID_RESPONSE);
             } else {

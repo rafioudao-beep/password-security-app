@@ -241,6 +241,82 @@
     -fx-padding: 16;
 }
 
+/* Pages */
+.page-scroll, .page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.page {
+    -fx-padding: 48 56;
+}
+.hero-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 32px;
+}
+.lead {
+    -fx-font-size: 16px;
+    -fx-text-fill: -psa-muted;
+    -fx-line-spacing: 3;
+}
+.section-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 16px;
+}
+
+/* Accueil : deux actions, puis les habitudes */
+.action-tile {
+    -fx-background-color: -psa-border, -psa-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 20;
+    -fx-alignment: top-left;
+    -fx-content-display: graphic-only;
+}
+.action-tile:hover, .action-tile:focused {
+    -fx-background-color: -psa-accent, -psa-surface;
+    -fx-background-insets: 0, 2;
+}
+.action-tile .icon {
+    -fx-stroke: -psa-accent;
+    -fx-stroke-width: 1.8;
+}
+.tile-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 17px;
+}
+.tile-text {
+    -fx-text-fill: -psa-muted;
+}
+.habits {
+    -fx-border-color: transparent transparent transparent -psa-accent;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 2 0 2 16;
+}
+.habit {
+    -fx-font-size: 15px;
+}
+
+/* Résultat du générateur */
+.result-field {
+    -fx-font-size: 20px;
+    -fx-padding: 6 10;
+}
+.copy-btn {
+    -fx-padding: 8 12;
+}
+.copy-btn .icon {
+    -fx-stroke: -psa-on-accent;
+}
+.error-label .icon {
+    -fx-stroke: -psa-level-0;
+}
+.error-label {
+    -fx-graphic-text-gap: 8;
+}
+.error-label.status-pending {
+    -fx-text-fill: -psa-muted;
+    -fx-font-family: "IBM Plex Sans";
+}
+
 /* Textes */
 .page-title, .generate-page-title {
     -fx-font-size: 24px;

@@ -15,7 +15,7 @@
         <!-- Saisie et niveau -->
         <VBox spacing="12" styleClass="card">
             <VBox alignment="CENTER">
-                <Label text="🔎 Vérificateur de mot de passe" styleClass="generate-page-title"/>
+                <Label text="Analyser un mot de passe" styleClass="generate-page-title"/>
             </VBox>
 
             <Label text="Entrez votre mot de passe : l'analyse se fait pendant la saisie."
@@ -103,7 +103,7 @@
 
         <!-- Motifs et conseils -->
         <VBox fx:id="tipsCard" spacing="10" styleClass="tips-card" visible="false" managed="false">
-            <Label text="💡 Ce que l'analyse a trouvé" styleClass="card-title"/>
+            <Label text="Ce que l'analyse a trouvé" styleClass="card-title"/>
             <VBox fx:id="matchesContainer" spacing="3"/>
             <Label fx:id="warningLabel" styleClass="warning-label" wrapText="true"/>
             <VBox fx:id="tipsContainer" spacing="5"/>

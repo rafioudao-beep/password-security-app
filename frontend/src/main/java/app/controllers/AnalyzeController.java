@@ -84,6 +84,8 @@ public class AnalyzeController {
         debounce.setOnFinished(event -> analyze(passwordField.getText()));
         breachDebounce.setOnFinished(event -> checkBreach(passwordField.getText()));
         passwordField.textProperty().addListener((obs, old, text) -> onTextChanged(text));
+        // Saisie faite pendant le démarrage de l'API : l'analyser dès qu'elle est prête.
+        ApiClient.whenReady(() -> Platform.runLater(this::retryAfterStartup));
     }
 
     @FXML
@@ -167,7 +169,7 @@ public class AnalyzeController {
         try {
             breachPending = ApiClient.current().breachAsync(password);
         } catch (ApiClient.ApiUnavailableException e) {
-            showBreach(BREACH_UNAVAILABLE, "breach-unavailable");
+            showBreach("", null); // la raison est déjà affichée sous le champ
             return;
         }
         breachPending.whenComplete((result, error) -> Platform.runLater(() -> {
@@ -211,6 +213,17 @@ public class AnalyzeController {
             setLevel(lastResult.score(), lastResult.level());
         } else {
             setLevel(-1, "");
+        }
+    }
+
+    private void retryAfterStartup() {
+        String password = passwordField.getText();
+        if (password.isEmpty()) {
+            return;
+        }
+        analyze(password);
+        if (breachCheckBox.isSelected()) {
+            checkBreach(password);
         }
     }
 

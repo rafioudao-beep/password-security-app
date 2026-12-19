@@ -92,6 +92,28 @@ class BackendProcessTest {
     }
 
     @Test
+    void unexpectedExitIsReported() throws Exception {
+        BackendProcess backend = start("ready");
+        java.util.concurrent.CompletableFuture<String> reported = new java.util.concurrent.CompletableFuture<>();
+        backend.onUnexpectedExit(reported::complete);
+        backend.processHandle().destroyForcibly();
+        assertThat(reported.get(5, java.util.concurrent.TimeUnit.SECONDS))
+                .matches("L'API s'est arrêtée \\(code -?\\d+\\)\\.");
+    }
+
+    @Test
+    void normalStopIsNotReportedAsUnexpected() throws Exception {
+        BackendProcess backend = start("ready");
+        java.util.concurrent.CompletableFuture<String> reported = new java.util.concurrent.CompletableFuture<>();
+        backend.onUnexpectedExit(reported::complete);
+        ProcessHandle handle = backend.processHandle();
+        backend.stop();
+        waitUntil(() -> !handle.isAlive(), Duration.ofSeconds(3));
+        Thread.sleep(300);
+        assertThat(reported).isNotDone();
+    }
+
+    @Test
     void stopEndsProcessOnStdinClose() throws Exception {
         BackendProcess backend = start("ready");
         ProcessHandle handle = backend.processHandle();

@@ -111,6 +111,18 @@ public final class ApiClient {
         }
     }
 
+    /**
+     * Exécute {@code action} quand l'API en cours de démarrage est prête ou a échoué
+     * ({@link #current()} donne alors le client ou la raison de l'échec) ; rien si elle n'est pas
+     * en démarrage.
+     */
+    public static void whenReady(Runnable action) {
+        CompletableFuture<ApiClient> client = defaultClient;
+        if (client != null && !client.isDone()) {
+            client.whenComplete((started, error) -> action.run());
+        }
+    }
+
     static void resetDefaultForTests() {
         defaultClient = null;
     }

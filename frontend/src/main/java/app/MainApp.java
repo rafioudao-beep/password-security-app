@@ -24,7 +24,8 @@ public class MainApp extends Application {
         "IBMPlexSans-SemiBold.ttf", "IBMPlexMono-Regular.ttf",
     };
 
-    private static final Duration BACKEND_READY_TIMEOUT = Duration.ofSeconds(30);
+    // Le premier « uv run » installe Python et les dépendances : il peut dépasser une minute.
+    private static final Duration BACKEND_READY_TIMEOUT = Duration.ofSeconds(120);
     private static final Duration API_TIMEOUT = Duration.ofSeconds(10);
 
     private volatile BackendProcess backend;
@@ -74,6 +75,9 @@ public class MainApp extends Application {
                 BackendProcess started = BackendProcess.start(BackendProcess.defaultCommand(),
                         BackendProcess.defaultWorkDir(), BACKEND_READY_TIMEOUT);
                 backend = started;
+                // API arrêtée : plus aucune requête vers son port, qui est libre désormais.
+                started.onUnexpectedExit(message ->
+                        ApiClient.setDefault(CompletableFuture.failedFuture(new IllegalStateException(message))));
                 if (stopping) {
                     started.stop(); // fenêtre fermée pendant le démarrage
                 }

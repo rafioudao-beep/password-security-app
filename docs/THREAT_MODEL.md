@@ -50,7 +50,7 @@ ni comptes, ni synchronisation, ni base de données.
 | Menace | Acteur | Mesure | Où |
 |---|---|---|---|
 | L'API est jointe depuis une autre machine | Réseau | Écoute sur `127.0.0.1` uniquement | `backend/app/main.py` |
-| Un autre programme ou une page web utilise l'API | Programme local, page web | Jeton de session : 32 octets tirés au hasard par l'interface à chaque lancement, transmis sur l'entrée standard de l'API (jamais en argument, visible dans la liste des processus, ni en variable d'environnement, lisible par les autres processus de l'utilisateur). Chaque requête doit porter `Authorization: Bearer <jeton>`, comparé à temps constant ; sinon erreur 401. Une page web ne connaît pas le jeton ; elle ne peut même pas envoyer d'en-tête `Authorization` vers une autre origine sans une autorisation CORS que l'API ne donne pas. | `backend/app/main.py`, `BackendProcess.java`, `ApiClient.java` |
+| Un autre programme ou une page web utilise l'API | Programme local, page web | Jeton de session : 32 octets tirés au hasard par l'interface à chaque lancement, transmis sur l'entrée standard de l'API : jamais en argument, visible de tous dans la liste des processus, ni en variable d'environnement, héritée par les processus enfants et affichée par les outils d'inspection (sous Linux, `/proc/<pid>/environ` est lisible par les autres processus de l'utilisateur). Chaque requête doit porter `Authorization: Bearer <jeton>`, comparé à temps constant ; sinon erreur 401. Une page web ne connaît pas le jeton ; elle ne peut même pas envoyer d'en-tête `Authorization` vers une autre origine sans une autorisation CORS que l'API ne donne pas. | `backend/app/main.py`, `BackendProcess.java`, `ApiClient.java` |
 | L'API reste active après la fermeture ou le plantage de l'interface | Programme local | L'API s'arrête dès que son entrée standard se ferme, ce que fait le système quand l'interface disparaît. À la fermeture normale, l'interface arrête aussi de force le processus et ses descendants après 3 s. | `backend/app/main.py`, `BackendProcess.java` |
 | Une page web vise l'API par DNS rebinding | Page web | `TRUSTED_HOSTS` : seuls `127.0.0.1` et `localhost` sont acceptés comme hôte, les autres reçoivent une erreur 400 | `backend/app/main.py` |
 | Une requête énorme épuise la mémoire ou le processeur | Programme local, page web | Corps limité à 16 Kio, mot de passe limité à 256 caractères, analyse limitée aux 100 premiers caractères (environ 0,4 s au pire) | `backend/app/main.py`, `backend/app/api_v2.py`, `backend/app/analysis/engine.py` |
@@ -66,6 +66,9 @@ ni comptes, ni synchronisation, ni base de données.
 
 ## Limites connues
 
+- **L'API ne s'authentifie pas auprès de l'interface.** Le jeton prouve à l'API qui l'appelle, pas
+  l'inverse. Si l'API s'arrête, l'interface cesse aussitôt d'envoyer des requêtes vers son port, qu'un
+  autre programme pourrait occuper ; tant qu'elle tourne, elle garde ce port.
 - **Le jeton n'arrête pas un logiciel malveillant.** Un programme qui lit la mémoire de l'interface
   ou de l'API obtient le jeton ; il pourrait aussi lire le clavier. C'est l'acteur 5, hors périmètre.
 - **En mode développement, le jeton est visible.** L'API lancée à la main l'affiche dans le terminal,

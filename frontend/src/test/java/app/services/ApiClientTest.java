@@ -108,6 +108,16 @@ class ApiClientTest {
     }
 
     @Test
+    void whenReadyAlsoRunsWhenStartupFails() {
+        CompletableFuture<ApiClient> starting = new CompletableFuture<>();
+        ApiClient.setDefault(starting);
+        java.util.concurrent.atomic.AtomicBoolean ran = new java.util.concurrent.atomic.AtomicBoolean();
+        ApiClient.whenReady(() -> ran.set(true));
+        starting.completeExceptionally(new IllegalStateException("échec"));
+        assertThat(ran).isTrue();
+    }
+
+    @Test
     void currentReturnsStartedClient() throws Exception {
         ApiClient.setDefault(CompletableFuture.completedFuture(client));
         assertThat(ApiClient.current()).isSameAs(client);

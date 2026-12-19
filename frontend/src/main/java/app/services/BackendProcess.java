@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,8 +28,8 @@ import java.util.regex.Pattern;
  * API locale lancée par l'interface.
  *
  * <p>Le jeton de session est tiré au hasard à chaque lancement et transmis sur l'entrée standard
- * de l'API : ni en argument (visible dans la liste des processus), ni en variable d'environnement
- * (lisible par les autres processus de l'utilisateur). L'API annonce son port sur la sortie standard
+ * de l'API : ni en argument (visible de tous dans la liste des processus), ni en variable
+ * d'environnement (héritée par les processus enfants, affichée par les outils d'inspection). L'API annonce son port sur la sortie standard
  * et s'arrête quand son entrée standard se ferme, y compris si l'interface plante.
  */
 public final class BackendProcess {
@@ -50,6 +51,7 @@ public final class BackendProcess {
     private final Writer stdin;
     private final URI url;
     private final String token;
+    private volatile boolean stopping;
 
     private BackendProcess(Process process, Writer stdin, int port, String token) {
         this.process = process;
@@ -123,6 +125,19 @@ public final class BackendProcess {
         return token;
     }
 
+    /**
+     * Appelle {@code handler} avec un message lisible si l'API s'arrête sans que {@link #stop()}
+     * l'ait demandé. Le jeton n'authentifie que l'interface : une fois l'API arrêtée, son port est
+     * libre et un autre programme pourrait l'occuper, il ne faut donc plus rien y envoyer.
+     */
+    public void onUnexpectedExit(Consumer<String> handler) {
+        process.onExit().thenAccept(exited -> {
+            if (!stopping) {
+                handler.accept("L'API s'est arrêtée (code " + exited.exitValue() + ").");
+            }
+        });
+    }
+
     /** Processus lancé (le lanceur {@code uv}, parent de Python). */
     public ProcessHandle processHandle() {
         return process.toHandle();
@@ -134,6 +149,7 @@ public final class BackendProcess {
      * n'arrête pas forcément le Python qu'il a lancé.
      */
     public void stop() {
+        stopping = true;
         List<ProcessHandle> descendants = process.descendants().toList();
         try {
             stdin.close();

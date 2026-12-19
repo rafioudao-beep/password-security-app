@@ -85,8 +85,9 @@ limites connues. Les principales :
 - Le mot de passe ne quitte pas la machine. Pour les fuites, seuls 5 caractères hexadécimaux de son
   empreinte SHA-1 partent vers Have I Been Pwned, et la taille des réponses ne trahit rien.
 - Seule l'interface peut utiliser l'API. À chaque lancement, l'interface tire un jeton de 32 octets et le
-  transmet à l'API sur son entrée standard, que les autres programmes ne voient pas, alors qu'ils voient
-  les arguments et les variables d'environnement d'un processus. Une requête sans ce jeton reçoit une erreur 401.
+  transmet à l'API sur son entrée standard. Les arguments d'un processus, eux, sont visibles de tous
+  dans la liste des processus, et ses variables d'environnement passent à ses processus enfants et
+  s'affichent dans les outils d'inspection. Une requête sans ce jeton reçoit une erreur 401.
 - L'API ne survit pas à l'interface. Elle s'arrête quand son entrée standard se ferme, ce qui arrive
   aussi si l'interface plante.
 - Ni le mot de passe ni le jeton ne sont journalisés ou renvoyés dans un message d'erreur, et des tests
@@ -123,8 +124,9 @@ cd frontend
 ./mvnw javafx:run        # Windows : mvnw.cmd javafx:run
 ```
 
-L'interface lance l'API toute seule (`uv run` installe ses dépendances au premier lancement) et l'arrête à
-la fermeture.
+L'interface lance l'API toute seule et l'arrête à la fermeture. Au premier lancement, `uv run` installe
+Python et les dépendances de l'API, ce qui peut prendre une à deux minutes ; pour le faire à l'avance :
+`cd backend && uv sync`.
 
 ### Mode développement
 

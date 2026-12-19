@@ -1,10 +1,15 @@
 package app;
 
+import app.services.ApiClient;
+import app.services.BackendProcess;
 import app.ui.ThemeManager;
 import app.utils.SecureClipboard;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -19,8 +24,15 @@ public class MainApp extends Application {
         "IBMPlexSans-SemiBold.ttf", "IBMPlexMono-Regular.ttf",
     };
 
+    private static final Duration BACKEND_READY_TIMEOUT = Duration.ofSeconds(30);
+    private static final Duration API_TIMEOUT = Duration.ofSeconds(10);
+
+    private volatile BackendProcess backend;
+    private volatile boolean stopping;
+
     @Override
     public void start(Stage stage) throws Exception {
+        startBackendUnlessGiven();
         stage.setTitle("Password Security App");
         stage.setScene(createScene());
         stage.show();
@@ -49,10 +61,42 @@ public class MainApp extends Application {
         }
     }
 
+    /**
+     * Lance l'API hors du fil JavaFX, pour que la fenêtre s'affiche tout de suite. Si
+     * {@code psa.api.url} est fourni (mode développement), l'API lancée à la main est utilisée.
+     */
+    private void startBackendUnlessGiven() {
+        if (!System.getProperty("psa.api.url", "").isBlank()) {
+            return;
+        }
+        ApiClient.setDefault(CompletableFuture.supplyAsync(() -> {
+            try {
+                BackendProcess started = BackendProcess.start(BackendProcess.defaultCommand(),
+                        BackendProcess.defaultWorkDir(), BACKEND_READY_TIMEOUT);
+                backend = started;
+                if (stopping) {
+                    started.stop(); // fenêtre fermée pendant le démarrage
+                }
+                return new ApiClient(started.url(), started.token(), API_TIMEOUT);
+            } catch (BackendProcess.BackendException e) {
+                throw new CompletionException(new IllegalStateException(e.getMessage()));
+            }
+        }, runnable -> {
+            Thread thread = new Thread(runnable, "psa-backend-start");
+            thread.setDaemon(true);
+            thread.start();
+        }));
+    }
+
     @Override
     public void stop() {
         // Ne laisse pas un mot de passe copié dans le presse-papier après la fermeture.
         SecureClipboard.shared().clearIfUnchanged();
+        stopping = true;
+        BackendProcess started = backend;
+        if (started != null) {
+            started.stop();
+        }
     }
 
     public static void main(String[] args) {

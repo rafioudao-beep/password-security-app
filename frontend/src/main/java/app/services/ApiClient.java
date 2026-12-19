@@ -89,7 +89,10 @@ public final class ApiClient {
             synchronized (ApiClient.class) {
                 client = defaultClient;
                 if (client == null) {
-                    String url = System.getProperty("psa.api.url", DEFAULT_URL);
+                    String url = System.getProperty("psa.api.url", "");
+                    if (url.isBlank()) {
+                        url = DEFAULT_URL;
+                    }
                     String token = System.getProperty("psa.api.token", "");
                     client = CompletableFuture.completedFuture(
                             new ApiClient(URI.create(url), token, DEFAULT_TIMEOUT));

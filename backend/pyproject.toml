@@ -1,6 +1,6 @@
 [project]
 name = "password-security-api"
-version = "2.1.0"
+version = "2.2.0"
 description = "Local API for password generation and strength analysis"
 requires-python = ">=3.12"
 dependencies = ["flask>=3.1.2,<4"]

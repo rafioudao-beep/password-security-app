@@ -276,7 +276,7 @@ class MainAppUiTest {
 
         Label breachLabel = find(robot, "#breachLabel", Label.class);
         Label strength = find(robot, "#strengthLabel", Label.class);
-        waitUntil(() -> breachLabel.getText().contains("3 fuites connues"));
+        waitUntil(() -> breachLabel.getText().contains("Vu 3 fois dans des fuites connues"));
         waitUntil(() -> "Très faible".equals(strength.getText()));
         assertThat(breachLabel.getStyleClass()).contains("breach-found");
         Thread.sleep(900);
@@ -290,7 +290,7 @@ class MainAppUiTest {
         robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
 
         Label breachLabel = find(robot, "#breachLabel", Label.class);
-        waitUntil(() -> breachLabel.getText().contains("1 fuite connue"));
+        waitUntil(() -> breachLabel.getText().contains("Vu 1 fois dans des fuites connues"));
         Label guesses = find(robot, "#guessesLabel", Label.class);
         waitUntil(() -> !guesses.getText().isEmpty()); // l'analyse est arrivée après
         assertThat(find(robot, "#strengthLabel", Label.class).getText()).isEqualTo("Très faible");

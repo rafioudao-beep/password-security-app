@@ -25,7 +25,7 @@
             <Label wrapText="true" styleClass="security-step"
                    text="4. L'application cherche la fin de l'empreinte dans cette liste, ici, sans rien renvoyer."/>
             <Label wrapText="true" styleClass="hint-label"
-                   text="Des centaines de mots de passe partagent le même préfixe : le service ne peut pas savoir lequel a été vérifié. C'est le principe de la k-anonymity. La case «&#160;Vérifier les fuites en ligne&#160;» de l'écran Analyser coupe cet appel."/>
+                   text="Des centaines de mots de passe partagent le même préfixe : le service ne peut pas savoir lequel a été vérifié. C'est le principe de la k-anonymity. La case «&#160;Vérifier les fuites en ligne&#160;» de l'écran Analyser coupe la vérification automatique ; le bouton «&#160;Vérifier&#160;» reste une demande explicite."/>
         </VBox>
 
         <VBox spacing="10" styleClass="card">

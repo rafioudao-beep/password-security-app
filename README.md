@@ -55,7 +55,8 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
   localement (k-anonymity). Les réponses sont complétées par des entrées factices pour que leur taille
   ne révèle rien.
 - La vérification part après une seconde sans frappe, ou sur le bouton « Vérifier ». La case
-  « Vérifier les fuites en ligne » la désactive. Hors ligne, l'analyse locale reste complète.
+  « Vérifier les fuites en ligne » coupe la vérification automatique ; le bouton reste disponible
+  pour une vérification volontaire. Hors ligne, l'analyse locale reste complète.
 - Un mot de passe trouvé dans une fuite est classé « Très faible », quelle que soit l'estimation.
 
 ### Sécurité

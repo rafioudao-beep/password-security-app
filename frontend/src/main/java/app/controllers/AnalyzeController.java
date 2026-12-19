@@ -184,9 +184,8 @@ public class AnalyzeController {
         DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.FRANCE);
         symbols.setGroupingSeparator('\u00a0');
         String number = new DecimalFormat("#,##0", symbols).format(count);
-        return count == 1
-                ? "Trouvé dans 1 fuite connue : ne l'utilisez pas."
-                : "Trouvé dans " + number + " fuites connues : ne l'utilisez pas.";
+        // Le compte de Have I Been Pwned est un nombre d'apparitions, pas un nombre de fuites.
+        return "Vu " + number + " fois dans des fuites connues : ne l'utilisez pas.";
     }
 
     private void showBreach(String text, String styleClass) {

@@ -53,9 +53,9 @@ ni comptes, ni synchronisation, ni base de données.
 | Le mot de passe se retrouve dans un journal | Quiconque lit les journaux | Aucun journal du mot de passe. En cas d'erreur, seul le type d'exception est journalisé, jamais son message (qui pourrait citer une partie du mot de passe). Les erreurs renvoyées au client ne citent pas non plus le mot de passe. | `backend/app/main.py`, tests `test_*_does_not_log_*` |
 | Le mot de passe part sur Internet | Réseau, Have I Been Pwned | k-anonymity : seuls les 5 premiers caractères de l'empreinte SHA-1 sont envoyés. Have I Been Pwned renvoie toutes les fins d'empreintes connues pour ce préfixe et la comparaison se fait localement. | `backend/app/breach.py` |
 | La taille de la réponse révèle si le mot de passe a fuité | Réseau | En-tête `Add-Padding: true` : le service ajoute des entrées factices (comptées 0) pour que toutes les réponses fassent entre 800 et 1 000 lignes | `backend/app/breach.py` |
-| Interception ou falsification de la réponse | Réseau | HTTPS avec vérification du certificat (contexte TLS par défaut de Python), délai de 5 s, réponse limitée à 1 Mio | `backend/app/breach.py` |
+| Interception ou falsification de la réponse | Réseau | HTTPS avec vérification du certificat (contexte TLS par défaut de Python), délai de 5 s par opération réseau, réponse limitée à 1 Mio | `backend/app/breach.py` |
 | Le service est en panne ou la machine est hors ligne | Aucun | Statut `unavailable` : l'analyse locale reste complète et aucune erreur n'est affichée comme un échec de l'analyse | `backend/app/breach.py`, `AnalyzeController.java` |
-| Des vérifications à chaque frappe multiplient les préfixes envoyés | Have I Been Pwned | La vérification part après 1 s sans frappe, ou sur le bouton « Vérifier », jamais à chaque touche. La case « Vérifier les fuites en ligne » coupe tout appel. | `AnalyzeController.java` |
+| Des vérifications à chaque frappe multiplient les préfixes envoyés | Have I Been Pwned | La vérification part après 1 s sans frappe, ou sur le bouton « Vérifier », jamais à chaque touche. La case « Vérifier les fuites en ligne » coupe la vérification automatique ; seul un clic sur « Vérifier » envoie alors un préfixe. | `AnalyzeController.java` |
 | Un mot de passe copié reste dans le presse-papier | Autre application | Effacement au bout de 30 s et à la fermeture, seulement si le presse-papier contient encore ce mot de passe | `SecureClipboard.java` |
 | Quelqu'un lit l'écran par-dessus l'épaule | Personne à proximité | Champ masqué par défaut ; le surlignage des motifs n'apparaît que si l'utilisateur affiche le mot de passe | `analyze.fxml`, `AnalyzeController.java` |
 | Le mot de passe généré est prévisible | Attaquant qui connaît la méthode | Tirage avec le module `secrets` ; l'entropie affichée est celle du tirage réel | `backend/app/services/` |
@@ -67,7 +67,7 @@ ni comptes, ni synchronisation, ni base de données.
   l'API est prévu dans la version 2.3, avec le démarrage automatique du backend.
 - **Have I Been Pwned voit le préfixe et l'adresse IP.** Le préfixe correspond à des centaines de
   mots de passe connus et à une infinité de mots de passe possibles, mais le service sait qu'une
-  vérification a eu lieu depuis cette adresse. Décocher l'option supprime cet appel.
+  vérification a eu lieu depuis cette adresse. Décocher l'option et ne pas cliquer sur « Vérifier » évite tout appel.
 - **SHA-1 est utilisé comme identifiant, pas comme protection.** C'est le format imposé par l'API ;
   l'empreinte complète ne quitte jamais la machine.
 - **Le mot de passe reste en mémoire** dans la JVM (les champs JavaFX manipulent des `String`, qu'on
@@ -85,5 +85,5 @@ ni comptes, ni synchronisation, ni base de données.
 - `backend/tests/test_api.py` et `backend/tests/test_unicode_robustness.py` : erreurs en JSON, hôte
   non autorisé refusé, mot de passe absent des journaux même quand l'analyse échoue.
 - `backend/tests/conftest.py` : aucun test n'accède au réseau.
-- `frontend/src/test/java/app/ui/` : vérification jamais lancée quand l'option est décochée, réponses
+- `frontend/src/test/java/app/ui/` : aucune vérification automatique quand l'option est décochée, réponses
   périmées ignorées, niveau forcé à « Très faible » pour un mot de passe trouvé dans une fuite.

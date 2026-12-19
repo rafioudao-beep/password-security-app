@@ -94,6 +94,7 @@
                         <prism.order>sw</prism.order>
                         <prism.text>t2k</prism.text>
                         <java.awt.headless>true</java.awt.headless>
+                        <psa.prefs.node>app/password-security-app-test/ui</psa.prefs.node>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

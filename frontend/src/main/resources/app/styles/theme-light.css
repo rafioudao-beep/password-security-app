@@ -1,0 +1,20 @@
+/* Thème clair. Toutes les couleurs de l'interface sont ici ; base.css n'utilise que ces noms. */
+.root {
+    -psa-bg: #F4F4FA;
+    -psa-sidebar: #E9E9F4;
+    -psa-surface: #FFFFFF;
+    -psa-raised: #ECECF7;
+    -psa-border: #D5D7EB;
+    -psa-border-strong: #7F83A8;
+    -psa-text: #1B1C33;
+    -psa-muted: #565A7D;
+    -psa-accent: #5A46D6;
+    -psa-on-accent: #FFFFFF;
+    -psa-info: #1F5FAD;
+    -psa-on-level: #FFFFFF;
+    -psa-level-0: #B42318;
+    -psa-level-1: #B54708;
+    -psa-level-2: #8A6100;
+    -psa-level-3: #1E7B3C;
+    -psa-level-4: #136B33;
+}

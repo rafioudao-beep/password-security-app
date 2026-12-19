@@ -59,12 +59,58 @@ class ApiClientTest {
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
         client = new ApiClient(URI.create("http://127.0.0.1:" + server.getAddress().getPort()),
-                Duration.ofSeconds(5));
+                "abc", Duration.ofSeconds(5));
     }
 
     @AfterEach
     void stopServer() {
         server.stop(0);
+        ApiClient.resetDefaultForTests();
+    }
+
+    @Test
+    void sendsBearerToken() throws Exception {
+        AtomicReference<String> header = new AtomicReference<>();
+        server.createContext("/api/v2/generate", exchange -> {
+            header.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            reply(exchange, 200, "{\"password\":\"x\",\"entropy_bits\":1.0}");
+        });
+        client.generatePassword(DEFAULT_OPTIONS);
+        assertThat(header.get()).isEqualTo("Bearer abc");
+    }
+
+    @Test
+    void sendsBearerTokenOnAsyncRequests() throws Exception {
+        AtomicReference<String> header = new AtomicReference<>();
+        server.createContext("/api/v2/analyze", exchange -> {
+            header.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            reply(exchange, 200, SAMPLE_ANALYSIS);
+        });
+        client.analyzeAsync("pw").get(5, TimeUnit.SECONDS);
+        assertThat(header.get()).isEqualTo("Bearer abc");
+    }
+
+    @Test
+    void currentWaitsForPendingClient() {
+        ApiClient.setDefault(new CompletableFuture<>());
+        assertThatThrownBy(ApiClient::current)
+                .isInstanceOf(ApiClient.ApiUnavailableException.class)
+                .hasMessage("Démarrage de l'API…");
+    }
+
+    @Test
+    void currentReportsStartupFailure() {
+        ApiClient.setDefault(CompletableFuture.failedFuture(
+                new IllegalStateException("Impossible de lancer l'API : uv est introuvable.")));
+        assertThatThrownBy(ApiClient::current)
+                .isInstanceOf(ApiClient.ApiUnavailableException.class)
+                .hasMessage("Impossible de lancer l'API : uv est introuvable.");
+    }
+
+    @Test
+    void currentReturnsStartedClient() throws Exception {
+        ApiClient.setDefault(CompletableFuture.completedFuture(client));
+        assertThat(ApiClient.current()).isSameAs(client);
     }
 
     private static void reply(HttpExchange exchange, int status, String body) throws IOException {
@@ -204,7 +250,8 @@ class ApiClientTest {
             reply(ex, 200, "{}");
         });
         ApiClient slowClient = new ApiClient(
-                URI.create("http://127.0.0.1:" + server.getAddress().getPort()), Duration.ofMillis(300));
+                URI.create("http://127.0.0.1:" + server.getAddress().getPort()), "abc",
+                Duration.ofMillis(300));
 
         assertThatThrownBy(() -> slowClient.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(HttpTimeoutException.class);

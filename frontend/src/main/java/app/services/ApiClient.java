@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Predicate;
@@ -34,9 +35,12 @@ public final class ApiClient {
             .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES);
 
-    private static volatile ApiClient defaultClient;
+    private static final String STARTING = "Démarrage de l'API…";
+
+    private static volatile CompletableFuture<ApiClient> defaultClient;
 
     private final URI baseUrl;
+    private final String token;
     private final Duration timeout;
     private final HttpClient http;
 
@@ -49,26 +53,63 @@ public final class ApiClient {
         }
     }
 
-    public ApiClient(URI baseUrl, Duration timeout) {
+    /** API indisponible pour l'instant : encore en démarrage, ou démarrage échoué. */
+    public static class ApiUnavailableException extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        public ApiUnavailableException(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * @param token jeton de session envoyé dans l'en-tête {@code Authorization} de chaque requête
+     */
+    public ApiClient(URI baseUrl, String token, Duration timeout) {
         this.baseUrl = baseUrl;
+        this.token = token;
         this.timeout = timeout;
         this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
     }
 
-    /** Client partagé ; l'URL peut être changée avec la propriété système {@code psa.api.url}. */
-    public static ApiClient getDefault() {
-        ApiClient client = defaultClient;
+    /** Client partagé, fourni au démarrage de l'application quand elle lance l'API. */
+    public static void setDefault(CompletableFuture<ApiClient> client) {
+        defaultClient = client;
+    }
+
+    /**
+     * Client partagé. Sans appel à {@link #setDefault}, il vise l'API désignée par les propriétés
+     * système {@code psa.api.url} (par défaut {@value #DEFAULT_URL}) et {@code psa.api.token}.
+     *
+     * @throws ApiUnavailableException tant que l'API démarre, ou avec la raison de son échec
+     */
+    public static ApiClient current() throws ApiUnavailableException {
+        CompletableFuture<ApiClient> client = defaultClient;
         if (client == null) {
             synchronized (ApiClient.class) {
                 client = defaultClient;
                 if (client == null) {
                     String url = System.getProperty("psa.api.url", DEFAULT_URL);
-                    client = new ApiClient(URI.create(url), DEFAULT_TIMEOUT);
+                    String token = System.getProperty("psa.api.token", "");
+                    client = CompletableFuture.completedFuture(
+                            new ApiClient(URI.create(url), token, DEFAULT_TIMEOUT));
                     defaultClient = client;
                 }
             }
         }
-        return client;
+        if (!client.isDone()) {
+            throw new ApiUnavailableException(STARTING);
+        }
+        try {
+            return client.join();
+        } catch (CompletionException | CancellationException e) {
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            throw new ApiUnavailableException(cause.getMessage());
+        }
+    }
+
+    static void resetDefaultForTests() {
+        defaultClient = null;
     }
 
     public GenerateResponse generatePassword(PasswordOptions options)
@@ -156,6 +197,7 @@ public final class ApiClient {
         return HttpRequest.newBuilder()
                 .uri(baseUrl.resolve(path))
                 .timeout(timeout)
+                .header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json; charset=utf-8")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body),
                         StandardCharsets.UTF_8))

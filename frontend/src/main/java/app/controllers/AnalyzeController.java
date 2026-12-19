@@ -164,7 +164,12 @@ public class AnalyzeController {
         cancelBreach();
         long current = breachGeneration;
         showBreach("Vérification des fuites…", "breach-pending");
-        breachPending = ApiClient.getDefault().breachAsync(password);
+        try {
+            breachPending = ApiClient.current().breachAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showBreach(BREACH_UNAVAILABLE, "breach-unavailable");
+            return;
+        }
         breachPending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != breachGeneration) {
                 return; // réponse périmée : le texte ou l'option a changé depuis
@@ -215,7 +220,12 @@ public class AnalyzeController {
         }
         cancelPending();
         long current = generation;
-        pending = ApiClient.getDefault().analyzeAsync(password);
+        try {
+            pending = ApiClient.current().analyzeAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showError(e.getMessage());
+            return;
+        }
         pending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != generation) {
                 return; // réponse périmée : le texte a changé depuis

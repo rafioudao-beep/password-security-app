@@ -36,6 +36,7 @@ class MainAppUiTest {
         Preferences.userRoot().node(System.getProperty("psa.prefs.node")).clear();
         api = new FakeApi();
         System.setProperty("psa.api.url", api.url());
+        System.setProperty("psa.api.token", FakeApi.TOKEN);
     }
 
     @AfterAll

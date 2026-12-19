@@ -3,46 +3,52 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 
-<AnchorPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="app.controllers.HomeController">
+<ScrollPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="app.controllers.HomeController"
+            fitToWidth="true" styleClass="page-scroll">
 
-    <VBox spacing="40"
-          styleClass="card"
-          AnchorPane.topAnchor="60"
-          AnchorPane.leftAnchor="60"
-          AnchorPane.rightAnchor="60">
+    <VBox spacing="32" styleClass="page">
 
-        <VBox spacing="10" alignment="CENTER">
-            <HBox spacing="3" alignment="CENTER">
-                <!-- icone -->
-                <Label text="👋 Bienvenue sur Unbreakable Password App" styleClass="page-title"/>
-            </HBox>
-            <Label text="Générez et analysez la sécurité de vos mots de passe en toute simplicité" 
-                   styleClass="subtitle"/>
+        <VBox spacing="10">
+            <Label text="Unbreakable Password" styleClass="hero-title"/>
+            <Label text="Générez des mots de passe solides et vérifiez ceux que vous utilisez déjà, sans qu'ils quittent votre ordinateur."
+                   wrapText="true" maxWidth="560" styleClass="lead"/>
         </VBox>
 
-
-        <VBox spacing="15"  styleClass="tip-content">
-            <Label text="💡 Astuces :"
-                   styleClass="tip-label"/>
-
-            <VBox spacing="5">
-                <Label text="✔ Choisir un mot de passe à 12 caractères minimum."/>
-                <Label text="✔ Inclure des majuscules, minuscules, chiffres et symboles. "/>
-                <Label text="✔ Utiliser un mot de passe différent pour chaque accès."/>
-                <Label text="✔ Garder ses mots de passe pour soi."/>
-                <Label text="✔ Changer de mot de passe au moindre doute."/>
-            </VBox>
-
-        </VBox>
-
-        <HBox spacing="20" alignment="CENTER">
-            <Button text="Générer un mot de passe" onAction="#goToGenerate" styleClass="home-btn"/>  <!--textwrap-->
-            <Button text="Analyser un mot de passe" onAction="#goToAnalyze" styleClass="home-btn"/>
+        <HBox spacing="16">
+            <Button fx:id="generateTile" onAction="#goToGenerate" styleClass="action-tile"
+                    HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="148" maxHeight="-Infinity"
+                    accessibleText="Générer : un mot de passe ou une phrase de passe, tiré au hasard.">
+                <graphic>
+                    <VBox spacing="8">
+                        <Label text="Générer" styleClass="tile-title"/>
+                        <Label text="Un mot de passe ou une phrase de passe, tiré au hasard."
+                               wrapText="true" styleClass="tile-text"/>
+                    </VBox>
+                </graphic>
+            </Button>
+            <Button fx:id="analyzeTile" onAction="#goToAnalyze" styleClass="action-tile"
+                    HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="148" maxHeight="-Infinity"
+                    accessibleText="Analyser : le temps qu'il faudrait pour le deviner, et s'il a déjà fuité.">
+                <graphic>
+                    <VBox spacing="8">
+                        <Label text="Analyser" styleClass="tile-title"/>
+                        <Label text="Le temps qu'il faudrait pour le deviner, et s'il a déjà fuité."
+                               wrapText="true" styleClass="tile-text"/>
+                    </VBox>
+                </graphic>
+            </Button>
         </HBox>
 
-        
+        <VBox spacing="12" styleClass="habits">
+            <Label text="Trois habitudes" styleClass="section-title"/>
+            <Label text="Préférez une phrase de passe de cinq mots ou plus à un mot compliqué."
+                   wrapText="true" styleClass="habit"/>
+            <Label text="Utilisez un mot de passe différent pour chaque compte."
+                   wrapText="true" styleClass="habit"/>
+            <Label text="Confiez-les à un gestionnaire de mots de passe plutôt qu'à votre mémoire."
+                   wrapText="true" styleClass="habit"/>
+        </VBox>
 
     </VBox>
-
-</AnchorPane>
+</ScrollPane>

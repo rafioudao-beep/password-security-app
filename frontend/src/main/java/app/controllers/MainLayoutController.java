@@ -1,5 +1,8 @@
 package app.controllers;
 
+import app.ui.Icons;
+import app.ui.ThemeManager;
+import app.ui.ThemeManager.Theme;
 import java.io.IOException;
 
 import javafx.fxml.FXML;
@@ -7,6 +10,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 
 public class MainLayoutController {
 
@@ -15,9 +19,17 @@ public class MainLayoutController {
     @FXML private Button generateBtn;
     @FXML private Button analyzeBtn;
     @FXML private Button securityBtn;
+    @FXML private Button themeToggle;
+    @FXML private Label brandLabel;
 
     @FXML
     public void initialize() {
+        brandLabel.setGraphic(Icons.lock());
+        homeBtn.setGraphic(Icons.home());
+        generateBtn.setGraphic(Icons.key());
+        analyzeBtn.setGraphic(Icons.search());
+        securityBtn.setGraphic(Icons.shield());
+        showTheme(ThemeManager.shared().current());
         showHome();         // page par défaut  
         setActiveButton(homeBtn);      // bouton actif par défaut
     }
@@ -44,6 +56,20 @@ public class MainLayoutController {
     public void showSecurity() {
         loadView("/app/views/security.fxml");
         setActiveButton(securityBtn);
+    }
+
+    /** Passe à l'autre thème et le garde pour les prochains lancements. */
+    @FXML
+    public void toggleTheme() {
+        showTheme(ThemeManager.shared().toggle(themeToggle.getScene()));
+    }
+
+    /** Le bouton propose toujours l'autre thème. */
+    private void showTheme(Theme current) {
+        boolean dark = current == Theme.DARK;
+        themeToggle.setText(dark ? "Thème clair" : "Thème sombre");
+        themeToggle.setGraphic(dark ? Icons.sun() : Icons.moon());
+        themeToggle.setAccessibleText(dark ? "Passer au thème clair" : "Passer au thème sombre");
     }
 
     // Méthode utilitaire pour charger une vue FXML dans le contentPane

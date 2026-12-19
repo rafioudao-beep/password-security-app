@@ -64,3 +64,15 @@ backend/app/data/dictionaries/
     Changes: births summed over all years and both sexes; the
     _PRENOMS_RARES group removed; lowercased, accents, hyphens and
     apostrophes removed; cut to the 10 000 most given names.
+
+frontend/src/main/resources/app/fonts/
+  IBM Plex Sans (Regular, Medium, SemiBold) and IBM Plex Mono (Regular),
+  Copyright 2017-2018 IBM Corp., licensed under the SIL Open Font License 1.1
+  (text in frontend/src/main/resources/app/fonts/OFL.txt).
+  Source: https://github.com/IBM/plex releases @ibm/plex-sans@1.3.6 and
+          @ibm/plex-mono@2.5.0, static TTF files, unmodified.
+  SHA-256:
+    b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6  IBMPlexSans-Regular.ttf
+    a494d5a69fa094f7071a9ffbc98e86c85337d1a29f3fc1ff7c2e1c46161ddf27  IBMPlexSans-Medium.ttf
+    c51119b25f4a296da2b66edf3201b9aa1735091ed7efc1fca0313346f3851a4d  IBMPlexSans-SemiBold.ttf
+    7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43  IBMPlexMono-Regular.ttf

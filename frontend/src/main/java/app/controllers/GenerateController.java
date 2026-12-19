@@ -3,12 +3,15 @@ package app.controllers;
 import static app.utils.StyleSetter.setErrorStyle;
 import static app.utils.StyleSetter.setLoadingStyle;
 
+
 import app.services.ApiClient;
 import app.services.dto.GenerateResponse;
 import app.services.dto.PassphraseOptions;
 import app.services.dto.PasswordOptions;
+import app.ui.Icons;
 import app.utils.EntropyFormat;
 import app.utils.SecureClipboard;
+import app.utils.StyleSetter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javafx.animation.KeyFrame;
@@ -53,6 +56,7 @@ public class GenerateController {
     @FXML private Label entropyLabel;
     @FXML private Label errorlabel;
     @FXML private Label clipboardLabel;
+    @FXML private Button copyButton;
 
     private Timeline countdown;
     private int secondsLeft;
@@ -60,6 +64,7 @@ public class GenerateController {
 
     @FXML
     private void initialize() {
+        copyButton.setGraphic(Icons.copy());
         lengthSpinner.setValueFactory(new IntegerSpinnerValueFactory(8, 64, 16));
         wordsSpinner.setValueFactory(new IntegerSpinnerValueFactory(4, 10, 6));
         separatorChoice.getItems().setAll(SEPARATORS.keySet());
@@ -74,7 +79,7 @@ public class GenerateController {
     private void generate() {
         if (!passphraseMode() && !(lowercaseCheck.isSelected() || uppercaseCheck.isSelected()
                 || digitsCheck.isSelected() || symbolsCheck.isSelected())) {
-            setErrorStyle(errorlabel, "❌ Cochez au moins un type de caractères.");
+            setErrorStyle(errorlabel, "Cochez au moins un type de caractères.");
             return;
         }
 
@@ -87,7 +92,7 @@ public class GenerateController {
                 addDigitCheck.isSelected());
         boolean passphrase = passphraseMode();
 
-        setLoadingStyle(errorlabel, "⏳ Génération en cours...");
+        setLoadingStyle(errorlabel, "Génération en cours…");
         passwordField.clear();
         entropyLabel.setText("");
         generatebtn.setDisable(true);
@@ -101,13 +106,13 @@ public class GenerateController {
                 Platform.runLater(() -> {
                     passwordField.setText(response.password());
                     entropyLabel.setText(EntropyFormat.format(response.entropyBits()));
-                    errorlabel.setText("");
+                    StyleSetter.clear(errorlabel);
                 });
             } catch (ApiClient.ApiException e) {
-                Platform.runLater(() -> setErrorStyle(errorlabel, "❌ " + e.getMessage()));
+                Platform.runLater(() -> setErrorStyle(errorlabel, e.getMessage()));
             } catch (Exception e) {
                 Platform.runLater(() ->
-                        setErrorStyle(errorlabel, "❌ Impossible de joindre l'API Flask."));
+                        setErrorStyle(errorlabel, "Impossible de joindre l'API Flask."));
                 e.printStackTrace();
             } finally {
                 Platform.runLater(() -> generatebtn.setDisable(false));

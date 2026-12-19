@@ -1,0 +1,20 @@
+/* Thème sombre (par défaut). Toutes les couleurs de l'interface sont ici ; base.css n'utilise que ces noms. */
+.root {
+    -psa-bg: #161729;
+    -psa-sidebar: #101120;
+    -psa-surface: #1F2138;
+    -psa-raised: #292C49;
+    -psa-border: #3A3E66;
+    -psa-border-strong: #7479A6;
+    -psa-text: #ECECF6;
+    -psa-muted: #A7AACB;
+    -psa-accent: #A495FF;
+    -psa-on-accent: #161729;
+    -psa-info: #7DB8FF;
+    -psa-on-level: #161729;
+    -psa-level-0: #FF7B7B;
+    -psa-level-1: #FFA25C;
+    -psa-level-2: #F2C94C;
+    -psa-level-3: #6FD58C;
+    -psa-level-4: #3FC37A;
+}

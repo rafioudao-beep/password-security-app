@@ -65,6 +65,15 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
 - Le [modèle de menaces](docs/THREAT_MODEL.md) détaille ce que l'application protège, contre qui, et ses
   limites connues.
 
+### Interface
+- Thème sombre par défaut et thème clair, au choix en bas de la barre latérale. Le choix est gardé
+  d'un lancement à l'autre.
+- Les contrastes des deux thèmes respectent le niveau AA des WCAG ; un test le vérifie pour chaque
+  couleur de texte, de bordure et de niveau.
+- Polices IBM Plex Sans et IBM Plex Mono, fournies avec l'application. Les mots de passe s'affichent
+  en Plex Mono, où `0` et `O`, `1`, `l` et `I` ne se confondent pas.
+- Tout se fait aussi au clavier, avec un contour de focus visible.
+
 ## Architecture
 
 ```
@@ -121,7 +130,7 @@ dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque ex
 | `POST /api/v2/generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
 | `POST /api/v2/analyze` | `{"password": "..."}` : 1 à 256 caractères | voir ci-dessous |
 | `POST /api/v2/breach` | `{"password": "..."}` : 1 à 256 caractères | `{"status": "found", "count": 9545824}` ; `status` vaut `found`, `not_found` ou `unavailable` (hors ligne ou service en panne) |
-| `GET /api/v2/health` | | `{"status": "ok", "version": "2.1.0"}` |
+| `GET /api/v2/health` | | `{"status": "ok", "version": "2.2.0"}` |
 
 Réponse de l'analyse (extrait) :
 
@@ -156,7 +165,7 @@ password-security-app/
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/main/java/app/     # application, contrôleurs, client API
-│   ├── src/main/resources/app/  # vues FXML, styles CSS
+│   ├── src/main/resources/app/  # vues FXML, thèmes CSS, polices
 │   ├── src/test/java/app/     # tests unitaires et d'interface
 │   └── pom.xml
 ├── docs/                      # modèle de menaces, validation de l'analyseur
@@ -169,5 +178,5 @@ Distribué sous licence MIT. Voir [LICENSE](LICENSE).
 
 Les données embarquées viennent de sources libres, chacune sous sa propre licence : listes de zxcvbn (MIT),
 mots de passe français de Richelieu (CC BY 4.0), fréquences de mots FrequencyWords et liste de mots
-Lexique 3 (CC BY-SA 4.0, dans des fichiers séparés), prénoms de l'Insee (Licence Ouverte). Le détail
-est dans [NOTICE](NOTICE).
+Lexique 3 (CC BY-SA 4.0, dans des fichiers séparés), prénoms de l'Insee (Licence Ouverte). Les polices
+IBM Plex sont sous SIL Open Font License 1.1. Le détail est dans [NOTICE](NOTICE).

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.TextFlow?>
@@ -9,104 +8,110 @@
             fx:controller="app.controllers.AnalyzeController"
             fitToWidth="true" hbarPolicy="NEVER" styleClass="analyze-scroll">
 
-    <VBox spacing="20">
-        <padding><Insets top="30" right="60" bottom="30" left="60"/></padding>
+    <VBox spacing="14" styleClass="page, analyze-page">
 
-        <!-- Saisie et niveau -->
-        <VBox spacing="12" styleClass="card">
-            <VBox alignment="CENTER">
-                <Label text="🔎 Vérificateur de mot de passe" styleClass="generate-page-title"/>
+        <VBox spacing="4">
+            <Label text="Analyser un mot de passe" styleClass="page-title"/>
+            <Label text="L'analyse se fait pendant la saisie." styleClass="hint-label"/>
+        </VBox>
+
+        <!-- Saisie -->
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <StackPane HBox.hgrow="ALWAYS" maxWidth="460">
+                <PasswordField fx:id="passwordField"
+                               promptText="Tapez un mot de passe"
+                               styleClass="password-field"/>
+                <TextField fx:id="visiblePasswordField"
+                           promptText="Tapez un mot de passe"
+                           styleClass="password-field" visible="false"/>
+            </StackPane>
+            <Button fx:id="toggleVisibilityButton" text="Afficher"
+                    onAction="#toggleVisibility" styleClass="toggle-btn"
+                    accessibleText="Afficher le mot de passe"/>
+        </HBox>
+
+        <!-- Le mot de passe en clair, motifs soulignés -->
+        <TextFlow fx:id="highlightFlow" styleClass="highlight-flow" visible="false" managed="false"/>
+
+        <!-- Niveau -->
+        <HBox spacing="14" alignment="CENTER_LEFT">
+            <HBox fx:id="strengthSegments" spacing="4" accessibleText="Niveau de robustesse">
+                <Region styleClass="strength-segment"/>
+                <Region styleClass="strength-segment"/>
+                <Region styleClass="strength-segment"/>
+                <Region styleClass="strength-segment"/>
+                <Region styleClass="strength-segment"/>
+            </HBox>
+            <Label fx:id="strengthLabel" styleClass="badge"/>
+            <Label fx:id="guessesLabel" styleClass="hint-label"/>
+        </HBox>
+
+        <!-- Fuites connues -->
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <CheckBox fx:id="breachCheckBox" text="Vérifier les fuites en ligne" selected="true"
+                      onAction="#onBreachOptionChanged" minWidth="-Infinity">
+                <tooltip>
+                    <Tooltip wrapText="true" maxWidth="380"
+                             text="Seuls les 5 premiers caractères de l'empreinte SHA-1 du mot de passe sont envoyés à Have I Been Pwned. La comparaison se fait sur cet ordinateur : le mot de passe ne quitte jamais la machine."/>
+                </tooltip>
+            </CheckBox>
+            <Button fx:id="breachButton" text="Vérifier" onAction="#checkBreachNow"
+                    styleClass="toggle-btn" disable="true" minWidth="-Infinity"
+                    accessibleText="Vérifier maintenant si le mot de passe figure dans des fuites connues"/>
+            <Label fx:id="breachLabel" styleClass="breach-label" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+
+        <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
+
+        <!-- Résultat : temps et motifs côte à côte -->
+        <HBox spacing="14">
+            <VBox spacing="8" styleClass="card, result-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="100">
+                <Label text="Temps pour le deviner" styleClass="card-title"/>
+                <GridPane hgap="12" vgap="6">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="0"/>
+                        <ColumnConstraints halignment="RIGHT"/>
+                    </columnConstraints>
+                    <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
+                        <Label text="En ligne, avec limitation"/>
+                        <Label text="100 essais par heure" styleClass="hint-label" wrapText="true"/>
+                    </VBox>
+                    <Label fx:id="onlineThrottledLabel" styleClass="crack-time-value" minWidth="-Infinity"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <VBox GridPane.rowIndex="1" GridPane.columnIndex="0">
+                        <Label text="En ligne, sans limitation"/>
+                        <Label text="10 essais par seconde" styleClass="hint-label" wrapText="true"/>
+                    </VBox>
+                    <Label fx:id="onlineUnthrottledLabel" styleClass="crack-time-value" minWidth="-Infinity"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <VBox GridPane.rowIndex="2" GridPane.columnIndex="0">
+                        <Label text="Hors ligne, hachage lent"/>
+                        <Label text="bcrypt, Argon2 : 10&#160;000 essais par seconde" styleClass="hint-label"
+                               wrapText="true"/>
+                    </VBox>
+                    <Label fx:id="offlineSlowLabel" styleClass="crack-time-value" minWidth="-Infinity"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <VBox GridPane.rowIndex="3" GridPane.columnIndex="0">
+                        <Label text="Hors ligne, hachage rapide"/>
+                        <Label text="MD5, SHA-1 sur GPU : 10 milliards d'essais par seconde"
+                               styleClass="hint-label" wrapText="true"/>
+                    </VBox>
+                    <Label fx:id="offlineFastLabel" styleClass="crack-time-value" minWidth="-Infinity"
+                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                </GridPane>
+                <Label text="Ordres de grandeur, selon les hypothèses ci-dessus." styleClass="hint-label"
+                       wrapText="true"/>
             </VBox>
 
-            <Label text="Entrez votre mot de passe : l'analyse se fait pendant la saisie."
-                   styleClass="len-label"/>
-            <HBox spacing="5">
-                <StackPane prefWidth="360">
-                    <PasswordField fx:id="passwordField" promptText="Mot de passe..."
-                                   styleClass="password-field"/>
-                    <TextField fx:id="visiblePasswordField" promptText="Mot de passe..."
-                               styleClass="password-field" visible="false"/>
-                </StackPane>
-                <Button fx:id="toggleVisibilityButton" text="Afficher"
-                        onAction="#toggleVisibility" styleClass="toggle-btn"
-                        accessibleText="Afficher le mot de passe"/>
-            </HBox>
-            <TextFlow fx:id="highlightFlow" styleClass="highlight-flow" visible="false"
-                      managed="false"/>
-
-            <Label fx:id="errorLabel" styleClass="error-label"/>
-
-            <Label text="Niveau de robustesse :" styleClass="len-label"/>
-            <HBox spacing="20" alignment="CENTER_LEFT">
-                <HBox fx:id="strengthSegments" spacing="4" accessibleText="Niveau de robustesse">
-                    <Region styleClass="strength-segment"/>
-                    <Region styleClass="strength-segment"/>
-                    <Region styleClass="strength-segment"/>
-                    <Region styleClass="strength-segment"/>
-                    <Region styleClass="strength-segment"/>
-                </HBox>
-                <Label fx:id="strengthLabel" styleClass="badge"/>
-            </HBox>
-            <Label fx:id="guessesLabel" styleClass="hint-label"/>
-
-            <Separator/>
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <CheckBox fx:id="breachCheckBox" text="Vérifier les fuites en ligne" selected="true"
-                          onAction="#onBreachOptionChanged">
-                    <tooltip>
-                        <Tooltip wrapText="true" maxWidth="380"
-                                 text="Seuls les 5 premiers caractères de l'empreinte SHA-1 du mot de passe sont envoyés à Have I Been Pwned. La comparaison se fait sur cet ordinateur : le mot de passe ne quitte jamais la machine."/>
-                    </tooltip>
-                </CheckBox>
-                <Button fx:id="breachButton" text="Vérifier" onAction="#checkBreachNow"
-                        styleClass="toggle-btn" disable="true"
-                        accessibleText="Vérifier maintenant si le mot de passe figure dans des fuites connues"/>
-            </HBox>
-            <Label fx:id="breachLabel" styleClass="breach-label" wrapText="true"/>
-        </VBox>
-
-        <!-- Temps de cassage -->
-        <VBox spacing="8" styleClass="card">
-            <Label text="Temps pour le deviner" styleClass="card-title"/>
-            <GridPane hgap="20" vgap="8">
-                <columnConstraints>
-                    <ColumnConstraints hgrow="ALWAYS"/>
-                    <ColumnConstraints minWidth="160"/>
-                </columnConstraints>
-                <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
-                    <Label text="En ligne, avec limitation"/>
-                    <Label text="100 essais par heure" styleClass="hint-label"/>
-                </VBox>
-                <Label fx:id="onlineThrottledLabel" styleClass="crack-time-value"
-                       GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                <VBox GridPane.rowIndex="1" GridPane.columnIndex="0">
-                    <Label text="En ligne, sans limitation"/>
-                    <Label text="10 essais par seconde" styleClass="hint-label"/>
-                </VBox>
-                <Label fx:id="onlineUnthrottledLabel" styleClass="crack-time-value"
-                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                <VBox GridPane.rowIndex="2" GridPane.columnIndex="0">
-                    <Label text="Hors ligne, hachage lent"/>
-                    <Label text="bcrypt, Argon2 : 10 000 essais par seconde" styleClass="hint-label"/>
-                </VBox>
-                <Label fx:id="offlineSlowLabel" styleClass="crack-time-value"
-                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                <VBox GridPane.rowIndex="3" GridPane.columnIndex="0">
-                    <Label text="Hors ligne, hachage rapide"/>
-                    <Label text="MD5, SHA-1 sur GPU : 10 milliards d'essais par seconde" styleClass="hint-label"/>
-                </VBox>
-                <Label fx:id="offlineFastLabel" styleClass="crack-time-value"
-                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-            </GridPane>
-            <Label text="Ordres de grandeur, selon les hypothèses ci-dessus." styleClass="hint-label"/>
-        </VBox>
-
-        <!-- Motifs et conseils -->
-        <VBox fx:id="tipsCard" spacing="10" styleClass="tips-card" visible="false" managed="false">
-            <Label text="💡 Ce que l'analyse a trouvé" styleClass="card-title"/>
-            <VBox fx:id="matchesContainer" spacing="3"/>
-            <Label fx:id="warningLabel" styleClass="warning-label" wrapText="true"/>
-            <VBox fx:id="tipsContainer" spacing="5"/>
-        </VBox>
+            <VBox fx:id="tipsCard" spacing="8" styleClass="card, result-card" HBox.hgrow="ALWAYS"
+                  minWidth="0" prefWidth="100">
+                <Label text="Ce que l'analyse a trouvé" styleClass="card-title"/>
+                <Label fx:id="tipsEmptyLabel" text="Les motifs trouvés s'afficheront ici."
+                       styleClass="hint-label" wrapText="true"/>
+                <VBox fx:id="matchesContainer" spacing="3"/>
+                <Label fx:id="warningLabel" styleClass="warning-label" wrapText="true" minHeight="-Infinity"/>
+                <VBox fx:id="tipsContainer" spacing="5"/>
+            </VBox>
+        </HBox>
     </VBox>
 </ScrollPane>

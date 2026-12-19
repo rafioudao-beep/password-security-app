@@ -1,0 +1,465 @@
+/*
+ * Structure et typographie. Aucune couleur littérale ici : seulement les noms
+ * -psa-* définis par theme-dark.css et theme-light.css (vérifié par ThemeContrastTest).
+ */
+
+.root {
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-size: 14px;
+    -fx-background-color: -psa-bg;
+
+    /* Couleurs de base des contrôles JavaFX (Modena), reprises du thème. */
+    -fx-base: -psa-raised;
+    -fx-background: -psa-bg;
+    -fx-control-inner-background: -psa-raised;
+    -fx-control-inner-background-alt: -psa-raised;
+    -fx-accent: -psa-accent;
+    -fx-default-button: -psa-accent;
+    -fx-focus-color: -psa-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: -psa-text;
+    -fx-text-background-color: -psa-text;
+    -fx-text-inner-color: -psa-text;
+    -fx-mark-color: -psa-text;
+    -fx-mark-highlight-color: transparent;
+    -fx-selection-bar: -psa-accent;
+    -fx-selection-bar-text: -psa-on-accent;
+    -fx-prompt-text-fill: -psa-muted;
+    -fx-box-border: -psa-border-strong;
+    -fx-text-box-border: -psa-border-strong;
+    -fx-outer-border: -psa-border-strong;
+    -fx-shadow-highlight-color: transparent;
+}
+
+.label, .check-box, .radio-button, .text {
+    -fx-text-fill: -psa-text;
+}
+
+/* Champs et boutons */
+.text-field, .password-field, .spinner {
+    -fx-background-color: -psa-border-strong, -psa-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: -psa-text;
+    -fx-highlight-fill: -psa-accent;
+    -fx-highlight-text-fill: -psa-on-accent;
+}
+.text-input {
+    -fx-prompt-text-fill: -psa-muted;
+}
+.spinner .text-field {
+    -fx-background-color: transparent;
+}
+.text-field:focused, .password-field:focused, .spinner:focused {
+    -fx-background-color: -psa-accent, -psa-raised;
+    -fx-background-insets: 0, 2;
+}
+
+.button {
+    -fx-background-color: -psa-border-strong, -psa-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: -psa-text;
+    -fx-padding: 6 12;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: -psa-accent, -psa-raised;
+}
+.button:focused {
+    -fx-background-color: -psa-accent, -psa-raised;
+    -fx-background-insets: 0, 2;
+}
+.button:disabled {
+    -fx-opacity: 0.55;
+}
+
+.home-btn, .generate-btn, .copy-btn {
+    -fx-background-color: -psa-accent;
+    -fx-background-insets: 0;
+    -fx-text-fill: -psa-on-accent;
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
+.home-btn:hover, .generate-btn:hover, .copy-btn:hover {
+    -fx-background-color: -psa-text, -psa-accent;
+    -fx-background-insets: 0, 2;
+}
+.home-btn:focused, .generate-btn:focused, .copy-btn:focused {
+    -fx-background-color: -psa-text, -psa-accent;
+    -fx-background-insets: 0, 2;
+}
+.home-btn {
+    -fx-padding: 14 18;
+    -fx-font-size: 15px;
+}
+.generate-btn {
+    -fx-padding: 6 14;
+    -fx-font-size: 15px;
+}
+
+.check-box > .box, .radio-button > .radio {
+    -fx-background-color: -psa-border-strong, -psa-raised;
+    -fx-background-insets: 0, 1;
+}
+.check-box:selected > .box {
+    -fx-background-color: -psa-accent;
+}
+.check-box:selected > .box > .mark {
+    -fx-background-color: -psa-on-accent;
+}
+.radio-button:selected > .radio > .dot {
+    -fx-background-color: -psa-accent;
+}
+.check-box:focused > .box, .radio-button:focused > .radio {
+    -fx-background-color: -psa-accent, -psa-raised;
+    -fx-background-insets: 0, 2;
+}
+
+.tooltip {
+    -fx-background-color: -psa-surface;
+    -fx-text-fill: -psa-text;
+    -fx-border-color: -psa-border-strong;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-font-size: 13px;
+}
+
+.slider .track {
+    -fx-background-color: -psa-border-strong;
+}
+.slider .thumb {
+    -fx-background-color: -psa-accent;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: -psa-raised;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -psa-accent;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: -psa-on-accent;
+}
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -psa-text, -psa-accent;
+    -fx-background-insets: 0, 2;
+}
+.menu-item:focused > .label {
+    -fx-text-fill: -psa-on-accent;
+}
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+.scroll-bar .thumb {
+    -fx-background-color: -psa-border-strong;
+    -fx-background-radius: 4;
+}
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-background-color: -psa-muted;
+}
+
+.separator .line {
+    -fx-border-color: -psa-border;
+}
+
+/* Navigation */
+.menu {
+    -fx-padding: 20 12 16 12;
+    -fx-pref-width: 200;
+    -fx-min-width: 200;
+    -fx-spacing: 28;
+    -fx-background-color: -psa-sidebar;
+}
+.menu-title {
+    -fx-font-size: 15px;
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 0 4;
+}
+.menu-title .icon {
+    -fx-stroke: -psa-accent;
+}
+.menu .button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-text-fill: -psa-muted;
+    -fx-font-size: 14px;
+    -fx-padding: 8 10;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 10;
+}
+.menu .button:hover {
+    -fx-background-color: -psa-raised;
+    -fx-text-fill: -psa-text;
+}
+.menu .button.active {
+    -fx-background-color: -psa-accent, -psa-raised;
+    -fx-background-insets: 0, 0 0 0 3;
+    -fx-background-radius: 6, 0 6 6 0;
+    -fx-text-fill: -psa-text;
+}
+.menu .button:focused {
+    -fx-background-color: -psa-accent, -psa-sidebar;
+    -fx-background-insets: 0, 2;
+}
+.menu .button.active:focused {
+    -fx-background-color: -psa-accent, -psa-raised;
+    -fx-background-insets: 0, 2;
+}
+
+/* Icônes au trait */
+.icon {
+    -fx-fill: transparent;
+    -fx-stroke: -psa-muted;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.menu .button:hover .icon, .menu .button.active .icon {
+    -fx-stroke: -psa-accent;
+}
+
+.center-pane {
+    -fx-background-color: -psa-bg;
+}
+
+/* Cartes */
+.card {
+    -fx-background-color: -psa-border, -psa-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 24;
+}
+.tips-card, .tip-content {
+    -fx-background-color: -psa-border, -psa-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 16;
+}
+
+/* Pages */
+.page-scroll, .page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.page {
+    -fx-padding: 48 56;
+}
+.hero-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 32px;
+}
+.lead {
+    -fx-font-size: 16px;
+    -fx-text-fill: -psa-muted;
+    -fx-line-spacing: 3;
+}
+.section-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 16px;
+}
+
+/* Accueil : deux actions, puis les habitudes */
+.action-tile {
+    -fx-background-color: -psa-border, -psa-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 20;
+    -fx-alignment: top-left;
+    -fx-content-display: graphic-only;
+}
+.action-tile:hover, .action-tile:focused {
+    -fx-background-color: -psa-accent, -psa-surface;
+    -fx-background-insets: 0, 2;
+}
+.action-tile .icon {
+    -fx-stroke: -psa-accent;
+    -fx-stroke-width: 1.8;
+}
+.tile-title {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-font-size: 17px;
+}
+.tile-text {
+    -fx-text-fill: -psa-muted;
+}
+.habits {
+    -fx-border-color: transparent transparent transparent -psa-accent;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 2 0 2 16;
+}
+.habit {
+    -fx-font-size: 15px;
+}
+
+/* Résultat du générateur */
+.result-field {
+    -fx-font-size: 20px;
+    -fx-padding: 6 10;
+}
+.copy-btn {
+    -fx-padding: 8 12;
+}
+.copy-btn .icon {
+    -fx-stroke: -psa-on-accent;
+}
+.error-label .icon {
+    -fx-stroke: -psa-level-0;
+}
+.error-label {
+    -fx-graphic-text-gap: 8;
+}
+.error-label.status-pending {
+    -fx-text-fill: -psa-muted;
+    -fx-font-family: "IBM Plex Sans";
+}
+
+/* Textes */
+.page-title, .generate-page-title {
+    -fx-font-size: 24px;
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
+.subtitle, .hint-label, .len-label {
+    -fx-text-fill: -psa-muted;
+}
+.subtitle { -fx-font-size: 15px; }
+.hint-label { -fx-font-size: 12px; }
+.len-label { -fx-font-size: 14px; }
+.card-title, .tip-label {
+    -fx-font-size: 16px;
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
+.error-label {
+    -fx-text-fill: -psa-level-0;
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
+.entropy-label {
+    -fx-font-size: 14px;
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-text-fill: -psa-accent;
+}
+.options-box {
+    -fx-padding: 12 4 4 4;
+}
+.password-field {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 15px;
+}
+
+/* Niveau de robustesse : 5 segments, du rouge au vert */
+.strength-segment {
+    -fx-background-color: -psa-border-strong;
+    -fx-pref-width: 56;
+    -fx-pref-height: 10;
+    -fx-background-radius: 3;
+}
+.strength-segment.filled.level-0 { -fx-background-color: -psa-level-0; }
+.strength-segment.filled.level-1 { -fx-background-color: -psa-level-1; }
+.strength-segment.filled.level-2 { -fx-background-color: -psa-level-2; }
+.strength-segment.filled.level-3 { -fx-background-color: -psa-level-3; }
+.strength-segment.filled.level-4 { -fx-background-color: -psa-level-4; }
+
+.badge.level-0, .badge.level-1, .badge.level-2, .badge.level-3, .badge.level-4 {
+    -fx-padding: 3 12;
+    -fx-background-radius: 6;
+    -fx-font-size: 14px;
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-text-fill: -psa-on-level;
+}
+.badge.level-0 { -fx-background-color: -psa-level-0; }
+.badge.level-1 { -fx-background-color: -psa-level-1; }
+.badge.level-2 { -fx-background-color: -psa-level-2; }
+.badge.level-3 { -fx-background-color: -psa-level-3; }
+.badge.level-4 { -fx-background-color: -psa-level-4; }
+
+.warning-label { -fx-font-size: 14px; -fx-font-family: "IBM Plex Sans SmBld"; }
+.tips-label { -fx-font-size: 14px; }
+
+/* Mot de passe en clair : chaque motif trouvé est souligné dans sa couleur */
+.highlight-flow Text {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 22px;
+}
+.highlight-flow .match-none { -fx-fill: -psa-text; }
+.highlight-flow .match-dictionary, .highlight-flow .match-spatial, .highlight-flow .match-repeat,
+.highlight-flow .match-sequence, .highlight-flow .match-year, .highlight-flow .match-date {
+    -fx-underline: true;
+}
+.match-dictionary { -fx-fill: -psa-level-0; }
+.match-spatial { -fx-fill: -psa-accent; }
+.match-repeat { -fx-fill: -psa-level-1; }
+.match-sequence { -fx-fill: -psa-info; }
+.match-year, .match-date { -fx-fill: -psa-level-2; }
+
+/* La même couleur repère le motif dans la liste */
+.match-row.match-dictionary { -fx-border-color: transparent transparent transparent -psa-level-0; }
+.match-row.match-spatial { -fx-border-color: transparent transparent transparent -psa-accent; }
+.match-row.match-repeat { -fx-border-color: transparent transparent transparent -psa-level-1; }
+.match-row.match-sequence { -fx-border-color: transparent transparent transparent -psa-info; }
+.match-row.match-year, .match-row.match-date {
+    -fx-border-color: transparent transparent transparent -psa-level-2;
+}
+.match-row { -fx-font-size: 14px; -fx-border-width: 0 0 0 3; -fx-padding: 0 0 0 8; }
+
+/* Écran Analyser */
+.analyze-page {
+    -fx-padding: 28 40 28 40;
+}
+.result-card {
+    -fx-padding: 16 18;
+}
+.crack-time-value {
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
+
+/* Vérification des fuites */
+.breach-label { -fx-font-size: 13px; }
+.breach-label.breach-found { -fx-text-fill: -psa-level-0; -fx-font-family: "IBM Plex Sans SmBld"; }
+.breach-label.breach-ok { -fx-text-fill: -psa-level-4; }
+.breach-label.breach-unavailable, .breach-label.breach-pending { -fx-text-fill: -psa-muted; }
+
+/* Écran Sécurité : un texte à lire, sans cartes, lignes courtes */
+.security-page {
+    -fx-padding: 40 56;
+}
+.security-section {
+    -fx-max-width: 640;
+}
+.security-text, .security-step, .security-item {
+    -fx-font-size: 14px;
+    -fx-line-spacing: 2;
+}
+.security-step {
+    -fx-padding: 0 0 0 4;
+}
+.security-item {
+    -fx-border-color: transparent transparent transparent -psa-border-strong;
+    -fx-border-width: 0 0 0 2;
+    -fx-padding: 0 0 0 12;
+}
+.hash-flow {
+    -fx-padding: 8 12;
+    -fx-background-color: -psa-raised;
+    -fx-background-radius: 6;
+}
+.hash-flow Text {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 15px;
+}
+.hash-prefix {
+    -fx-fill: -psa-accent;
+    -fx-underline: true;
+}
+.hash-rest {
+    -fx-fill: -psa-muted;
+}

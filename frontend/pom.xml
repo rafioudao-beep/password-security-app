@@ -6,7 +6,7 @@
 
     <groupId>app</groupId>
     <artifactId>password-security-app</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
     <name>Password Security App</name>
 
     <properties>
@@ -94,6 +94,7 @@
                         <prism.order>sw</prism.order>
                         <prism.text>t2k</prism.text>
                         <java.awt.headless>true</java.awt.headless>
+                        <psa.prefs.node>app/password-security-app-test/ui</psa.prefs.node>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

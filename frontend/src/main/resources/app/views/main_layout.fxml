@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Layout principal (menu fixe + contenu) -->
+<!-- Fenêtre principale : navigation à gauche, écran courant au centre. -->
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.geometry.Insets?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -11,36 +10,25 @@
             prefWidth="1000" prefHeight="600">
 
     <left>
-        <VBox fx:id="menuBox" spacing="70" styleClass="menu">
+        <VBox fx:id="menuBox" styleClass="menu">
+            <Label fx:id="brandLabel" text="Unbreakable Password" styleClass="menu-title" wrapText="true"/>
 
-            <VBox spacing="20" alignment="CENTER">
-
-                <VBox.margin>
-                    <Insets top="15"/>
-                </VBox.margin>
-
-                <Label text="🔐 Unbreakable Password" styleClass="menu-title"/>
-                <Separator/>
+            <VBox spacing="4" styleClass="menu-section">
+                <Button text="Accueil" onAction="#showHome" fx:id="homeBtn" maxWidth="Infinity"/>
+                <Button text="Générer" onAction="#showGenerate" fx:id="generateBtn" maxWidth="Infinity"/>
+                <Button text="Analyser" onAction="#showAnalyze" fx:id="analyzeBtn" maxWidth="Infinity"/>
+                <Button text="Sécurité" onAction="#showSecurity" fx:id="securityBtn" maxWidth="Infinity"/>
             </VBox>
 
-            <VBox spacing="30" alignment="CENTER_LEFT" styleClass="menu-section">
-                <Button text="Accueil" onAction="#showHome" fx:id="homeBtn"/>
-                <Button text="Générer" onAction="#showGenerate" fx:id="generateBtn"/>
-                <Button text="Analyser" onAction="#showAnalyze" fx:id="analyzeBtn"/>
-                <Button text="Sécurité" onAction="#showSecurity" fx:id="securityBtn"/>
-            </VBox>
+            <Region VBox.vgrow="ALWAYS"/>
 
+            <Button fx:id="themeToggle" onAction="#toggleTheme" maxWidth="Infinity"
+                    styleClass="theme-toggle"/>
         </VBox>
     </left>
 
-     <!-- Zone centrale avec image de fond fixe -->
-    <center> 
-        
-        <!-- chargement dynamique des vues avec StackPane --> 
+    <center>
         <StackPane fx:id="contentPane" styleClass="center-pane"/>
-
     </center>
 
 </BorderPane>
-
-

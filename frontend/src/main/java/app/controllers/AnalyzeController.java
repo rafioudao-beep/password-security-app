@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -23,6 +22,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -39,8 +39,8 @@ public class AnalyzeController {
             "Vérification des fuites indisponible : l'analyse locale reste complète.";
     private static final String[] BREACH_CLASSES =
             {"breach-found", "breach-ok", "breach-unavailable", "breach-pending"};
-    private static final String INVALID_RESPONSE = "❌ Réponse invalide de l'API.";
-    private static final String API_DOWN = "❌ Impossible de joindre l'API Flask.";
+    private static final String INVALID_RESPONSE = "Réponse invalide de l'API.";
+    private static final String API_DOWN = "Impossible de joindre l'API Flask.";
     private static final String[] LEVEL_CLASSES =
             {"level-0", "level-1", "level-2", "level-3", "level-4"};
 
@@ -57,6 +57,7 @@ public class AnalyzeController {
     @FXML private Label offlineSlowLabel;
     @FXML private Label offlineFastLabel;
     @FXML private VBox tipsCard;
+    @FXML private Label tipsEmptyLabel;
     @FXML private VBox matchesContainer;
     @FXML private Label warningLabel;
     @FXML private VBox tipsContainer;
@@ -77,6 +78,7 @@ public class AnalyzeController {
 
     @FXML
     private void initialize() {
+        errorLabel.managedProperty().bind(errorLabel.textProperty().isNotEmpty());
         // Les deux champs partagent le même texte ; un seul est visible à la fois.
         visiblePasswordField.textProperty().bindBidirectional(passwordField.textProperty());
         debounce.setOnFinished(event -> analyze(passwordField.getText()));
@@ -223,7 +225,7 @@ public class AnalyzeController {
                 Throwable cause = error instanceof CompletionException && error.getCause() != null
                         ? error.getCause() : error;
                 showError(cause instanceof ApiClient.ApiException
-                        ? "❌ " + cause.getMessage() : API_DOWN);
+                        ? cause.getMessage() : API_DOWN);
             } else if (result.score() < 0 || result.score() > 4) {
                 showError(INVALID_RESPONSE);
             } else {
@@ -247,24 +249,29 @@ public class AnalyzeController {
         matchesContainer.getChildren().clear();
         for (PatternMatch m : result.matches()) {
             if (!"bruteforce".equals(m.pattern())) {
-                Label row = new Label("• " + m.label() + " — caractères " + (m.i() + 1)
+                Label row = new Label(m.label() + ", caractères " + (m.i() + 1)
                         + " à " + (m.j() + 1));
-                row.getStyleClass().add("match-row");
+                row.setWrapText(true);
+                row.setMinHeight(Region.USE_PREF_SIZE);
+                row.getStyleClass().addAll("match-row", "match-" + m.pattern());
                 matchesContainer.getChildren().add(row);
             }
         }
         warningLabel.setText(result.feedback().warning());
         warningLabel.setVisible(!result.feedback().warning().isEmpty());
+        warningLabel.setManaged(warningLabel.isVisible());
         tipsContainer.getChildren().clear();
         for (String tip : result.feedback().suggestions()) {
             Label label = new Label(tip);
             label.setWrapText(true);
+            label.setMinHeight(Region.USE_PREF_SIZE);
             label.getStyleClass().add("tips-label");
             tipsContainer.getChildren().add(label);
         }
-        showTipsCard(!matchesContainer.getChildren().isEmpty()
+        boolean found = !matchesContainer.getChildren().isEmpty()
                 || !result.feedback().warning().isEmpty()
-                || !result.feedback().suggestions().isEmpty());
+                || !result.feedback().suggestions().isEmpty();
+        showFindingsPlaceholder(found ? null : "Aucun motif courant trouvé.");
         updateHighlight();
         // Le niveau en dernier : quand il s'affiche, le reste du résultat est déjà en place.
         refreshLevel();
@@ -306,15 +313,11 @@ public class AnalyzeController {
         highlightFlow.setManaged(show);
     }
 
-    private void showTipsCard(boolean show) {
-        if (show && !tipsCard.isVisible()) {
-            tipsCard.setOpacity(0);
-            FadeTransition fade = new FadeTransition(Duration.millis(400), tipsCard);
-            fade.setToValue(1);
-            fade.play();
-        }
-        tipsCard.setVisible(show);
-        tipsCard.setManaged(show);
+    /** La carte des motifs reste en place ; sans résultat, une phrase dit ce qu'elle contiendra. */
+    private void showFindingsPlaceholder(String text) {
+        tipsEmptyLabel.setText(text == null ? "" : text);
+        tipsEmptyLabel.setVisible(text != null);
+        tipsEmptyLabel.setManaged(text != null);
     }
 
     private void showError(String message) {
@@ -334,7 +337,8 @@ public class AnalyzeController {
         matchesContainer.getChildren().clear();
         tipsContainer.getChildren().clear();
         warningLabel.setText("");
-        showTipsCard(false);
+        warningLabel.setManaged(false);
+        showFindingsPlaceholder("Les motifs trouvés s'afficheront ici.");
         updateHighlight();
     }
 }

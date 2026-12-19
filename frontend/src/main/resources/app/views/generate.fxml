@@ -11,12 +11,10 @@
     <VBox spacing="14"
         styleClass="card"
         AnchorPane.topAnchor="20"
-        AnchorPane.leftAnchor="80"
-        AnchorPane.rightAnchor="80">
+        AnchorPane.leftAnchor="40"
+        AnchorPane.rightAnchor="40">
 
-        <VBox alignment="CENTER">
-            <Label text="🔐 Générateur de mot de passe" styleClass="generate-page-title"/>
-        </VBox>
+        <Label text="Générer un mot de passe" styleClass="generate-page-title"/>
 
         <TabPane fx:id="modeTabs" tabClosingPolicy="UNAVAILABLE" styleClass="mode-tabs">
             <Tab text="Mot de passe">
@@ -62,9 +60,11 @@
                            editable="false"
                            HBox.hgrow="ALWAYS"
                            promptText="Le résultat s'affiche ici"
-                           styleClass="password-field"/>
-                <Button text="📋" fx:id="copyButton" styleClass="copy-btn" onAction="#copyPassword"
-                        accessibleText="Copier"/>
+                           styleClass="password-field, result-field"/>
+                <Button fx:id="copyButton" styleClass="copy-btn" onAction="#copyPassword"
+                        accessibleText="Copier le mot de passe">
+                    <tooltip><Tooltip text="Copier"/></tooltip>
+                </Button>
             </HBox>
             <Label fx:id="clipboardLabel" styleClass="hint-label"/>
             <Label fx:id="entropyLabel" styleClass="entropy-label"/>

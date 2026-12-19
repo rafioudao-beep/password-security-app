@@ -11,7 +11,10 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
+import java.util.prefs.Preferences;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,6 +33,7 @@ class MainAppUiTest {
 
     @BeforeAll
     static void startApi() throws Exception {
+        Preferences.userRoot().node(System.getProperty("psa.prefs.node")).clear();
         api = new FakeApi();
         System.setProperty("psa.api.url", api.url());
     }
@@ -55,9 +59,43 @@ class MainAppUiTest {
 
     @Test
     void homeScreenIsShownAtStartup(FxRobot robot, TestInfo info) {
-        assertThat(robot.lookup("🔐 Unbreakable Password").tryQuery()).isPresent();
+        assertThat(robot.lookup("Unbreakable Password").tryQuery()).isPresent();
         assertThat(robot.lookup("👋 Bienvenue sur Unbreakable Password App").tryQuery()).isPresent();
         UiTestSupport.screenshot(robot, stage, "home");
+    }
+
+    @Test
+    void navigationItemsHaveIcons(FxRobot robot) {
+        for (String id : new String[] {"#homeBtn", "#generateBtn", "#analyzeBtn", "#securityBtn", "#themeToggle"}) {
+            assertThat(find(robot, id, Button.class).getGraphic()).as(id).isInstanceOf(SVGPath.class);
+        }
+    }
+
+    @Test
+    void brandIsNotTruncated(FxRobot robot) {
+        Label brand = find(robot, "#brandLabel", Label.class);
+        Text shown = (Text) brand.lookup(".text");
+        assertThat(shown.getText()).isEqualTo("Unbreakable Password");
+    }
+
+    @Test
+    void themeToggleSwitchesAndPersists(FxRobot robot) {
+        Button toggle = find(robot, "#themeToggle", Button.class);
+        assertThat(toggle.getText()).isEqualTo("Thème clair");
+        assertThat(toggle.getAccessibleText()).isNotBlank();
+
+        robot.clickOn(toggle);
+        assertThat(stage.getScene().getStylesheets()).anyMatch(s -> s.endsWith("theme-light.css"))
+                .noneMatch(s -> s.endsWith("theme-dark.css"));
+        assertThat(toggle.getText()).isEqualTo("Thème sombre");
+        assertThat(ThemeManager.shared().current()).isEqualTo(ThemeManager.Theme.LIGHT);
+        UiTestSupport.screenshot(robot, stage, "shell-light");
+
+        robot.clickOn(toggle);
+        assertThat(stage.getScene().getStylesheets()).anyMatch(s -> s.endsWith("theme-dark.css"));
+        assertThat(toggle.getText()).isEqualTo("Thème clair");
+        assertThat(ThemeManager.shared().current()).isEqualTo(ThemeManager.Theme.DARK);
+        UiTestSupport.screenshot(robot, stage, "shell-dark");
     }
 
     @Test

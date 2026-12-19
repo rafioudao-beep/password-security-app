@@ -278,6 +278,87 @@ class MainAppUiTest {
                 + "\"feedback\":{\"warning\":\"Avertissement\",\"suggestions\":[\"Conseil A\"]}}";
     }
 
+    /** Comme {@link #analysis}, avec un avertissement et des conseils choisis. */
+    static String analysisWithFeedback(String warning, String... suggestions) {
+        StringBuilder tips = new StringBuilder();
+        for (String tip : suggestions) {
+            tips.append(tips.length() == 0 ? "" : ",").append('"').append(tip).append('"');
+        }
+        return analysis(1, "Faible").replace(
+                "\"feedback\":{\"warning\":\"Avertissement\",\"suggestions\":[\"Conseil A\"]}",
+                "\"feedback\":{\"warning\":\"" + warning + "\",\"suggestions\":[" + tips + "]}");
+    }
+
+    private static void assertInsideWindow(Node node, String what) {
+        var b = node.localToScene(node.getBoundsInLocal());
+        assertThat(b.getMinY()).as(what + " (haut)").isGreaterThanOrEqualTo(0);
+        assertThat(b.getMaxY()).as(what + " (bas)").isLessThanOrEqualTo(600);
+        assertThat(b.getMaxX()).as(what + " (droite)").isLessThanOrEqualTo(1000);
+    }
+
+    @Test
+    void findingsCardShowsEmptyStateBeforeAnyResult(FxRobot robot) {
+        robot.clickOn("#analyzeBtn");
+        assertThat(find(robot, "#tipsCard", Node.class).isVisible()).isTrue();
+        assertThat(robot.lookup("Les motifs trouvés s'afficheront ici.").tryQuery()).isPresent();
+    }
+
+    @Test
+    void findingsVisibleWithoutScrolling(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        api.respond(FakeApi.BREACH, 200, breach("not_found", 0));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Faible".equals(strength.getText()));
+        assertInsideWindow(find(robot, "#tipsCard", Node.class), "carte des motifs");
+        assertInsideWindow(robot.lookup("Conseil A").query(), "premier conseil");
+        assertInsideWindow(find(robot, "#offlineFastLabel", Node.class), "temps hors ligne rapide");
+    }
+
+    @Test
+    void longestCrackTimesAreNeverCut(FxRobot robot) throws Exception {
+        String longest = "plus de 100 siècles";
+        api.respond(FakeApi.ANALYZE, 200, analysis(4, "Très fort")
+                .replace("2 heures", longest).replace("20 secondes", longest).replace("instantané", longest));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Très fort".equals(strength.getText()));
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        for (String id : new String[] {"#onlineThrottledLabel", "#onlineUnthrottledLabel",
+                "#offlineSlowLabel", "#offlineFastLabel"}) {
+            Text shown = (Text) find(robot, id, Label.class).lookup(".text");
+            assertThat(shown.getText()).as(id).isEqualTo(longest);
+        }
+    }
+
+    @Test
+    void emptyErrorTakesNoSpace(FxRobot robot) {
+        robot.clickOn("#analyzeBtn");
+        assertThat(find(robot, "#errorLabel", Label.class).isManaged()).isFalse();
+    }
+
+    @Test
+    void longFeedbackStaysReadable(FxRobot robot) throws Exception {
+        String warning = "Ce mot de passe ressemble beaucoup à ceux que les attaquants essaient en premier, "
+                + "parce qu'il suit un modèle courant : un mot du dictionnaire suivi d'une année récente.";
+        api.respond(FakeApi.ANALYZE, 200, analysisWithFeedback(warning,
+                "Conseil un", "Conseil deux", "Conseil trois", "Conseil quatre", "Dernier conseil"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+        waitUntil(() -> robot.lookup("Dernier conseil").tryQuery().isPresent());
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+
+        Label warningLabel = find(robot, "#warningLabel", Label.class);
+        Text shown = (Text) warningLabel.lookup(".text");
+        assertThat(shown.getText()).as("avertissement entier").isEqualTo(warning);
+
+        javafx.scene.control.ScrollPane scroll = robot.lookup(".analyze-scroll")
+                .queryAs(javafx.scene.control.ScrollPane.class);
+        robot.interact(() -> scroll.setVvalue(scroll.getVmax()));
+        robot.interact(() -> { });
+        assertInsideWindow(robot.lookup("Dernier conseil").query(), "dernier conseil après défilement");
+        UiTestSupport.screenshot(robot, stage, "analyze-long-feedback");
+    }
+
     @Test
     void analyzeShowsLiveResult(FxRobot robot) throws Exception {
         api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));

@@ -375,22 +375,45 @@
 .badge.level-3 { -fx-background-color: -psa-level-3; }
 .badge.level-4 { -fx-background-color: -psa-level-4; }
 
-.crack-time-value { -fx-font-family: "IBM Plex Sans SmBld"; }
-.warning-label { -fx-font-size: 15px; -fx-font-family: "IBM Plex Sans SmBld"; }
-.match-row { -fx-font-size: 14px; }
+.warning-label { -fx-font-size: 14px; -fx-font-family: "IBM Plex Sans SmBld"; }
 .tips-label { -fx-font-size: 14px; }
 
-/* Mot de passe surligné (affiché seulement en clair) */
+/* Mot de passe en clair : chaque motif trouvé est souligné dans sa couleur */
 .highlight-flow Text {
     -fx-font-family: "IBM Plex Mono";
-    -fx-font-size: 16px;
+    -fx-font-size: 22px;
 }
-.match-none { -fx-fill: -psa-text; }
+.highlight-flow .match-none { -fx-fill: -psa-text; }
+.highlight-flow .match-dictionary, .highlight-flow .match-spatial, .highlight-flow .match-repeat,
+.highlight-flow .match-sequence, .highlight-flow .match-year, .highlight-flow .match-date {
+    -fx-underline: true;
+}
 .match-dictionary { -fx-fill: -psa-level-0; }
 .match-spatial { -fx-fill: -psa-accent; }
 .match-repeat { -fx-fill: -psa-level-1; }
 .match-sequence { -fx-fill: -psa-info; }
 .match-year, .match-date { -fx-fill: -psa-level-2; }
+
+/* La même couleur repère le motif dans la liste */
+.match-row.match-dictionary { -fx-border-color: transparent transparent transparent -psa-level-0; }
+.match-row.match-spatial { -fx-border-color: transparent transparent transparent -psa-accent; }
+.match-row.match-repeat { -fx-border-color: transparent transparent transparent -psa-level-1; }
+.match-row.match-sequence { -fx-border-color: transparent transparent transparent -psa-info; }
+.match-row.match-year, .match-row.match-date {
+    -fx-border-color: transparent transparent transparent -psa-level-2;
+}
+.match-row { -fx-font-size: 14px; -fx-border-width: 0 0 0 3; -fx-padding: 0 0 0 8; }
+
+/* Écran Analyser */
+.analyze-page {
+    -fx-padding: 28 40 28 40;
+}
+.result-card {
+    -fx-padding: 16 18;
+}
+.crack-time-value {
+    -fx-font-family: "IBM Plex Sans SmBld";
+}
 
 /* Vérification des fuites */
 .breach-label { -fx-font-size: 13px; }

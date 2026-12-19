@@ -157,6 +157,74 @@ class MainAppUiTest {
         assertThat(copy.getAccessibleText()).isEqualTo("Copier le mot de passe");
     }
 
+    private static String token(ThemeManager.Theme theme, String name) throws Exception {
+        String file = theme == ThemeManager.Theme.LIGHT ? "theme-light.css" : "theme-dark.css";
+        return ThemeContrastTest.tokens(file).get("-psa-" + name);
+    }
+
+    @Test
+    void tabReachesEveryControlOnAnalyze(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        api.respond(FakeApi.BREACH, 200, breach("not_found", 0));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
+        Button breachButton = find(robot, "#breachButton", Button.class);
+        waitUntil(() -> !breachButton.isDisabled());
+
+        java.util.List<String> visited = new java.util.ArrayList<>();
+        for (int k = 0; k < 12; k++) {
+            robot.type(javafx.scene.input.KeyCode.TAB);
+            Node focused = stage.getScene().getFocusOwner();
+            visited.add(focused == null ? "null" : String.valueOf(focused.getId()));
+        }
+        assertThat(visited).contains("toggleVisibilityButton", "breachCheckBox", "breachButton",
+                "homeBtn", "themeToggle");
+    }
+
+    @Test
+    void focusRingUsesAccent(FxRobot robot) throws Exception {
+        robot.clickOn("#analyzeBtn");
+        Button toggle = find(robot, "#toggleVisibilityButton", Button.class);
+        robot.interact(toggle::requestFocus);
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        assertThat(toggle.getBackground().getFills().get(0).getFill())
+                .isEqualTo(javafx.scene.paint.Color.web(token(ThemeManager.Theme.DARK, "accent")));
+    }
+
+    @Test
+    void toggleThemeWhileResultShown(FxRobot robot) throws Exception {
+        api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
+        robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("xyz");
+        Label strength = find(robot, "#strengthLabel", Label.class);
+        waitUntil(() -> "Faible".equals(strength.getText()));
+        robot.clickOn("#toggleVisibilityButton");
+        TextFlow flow = find(robot, "#highlightFlow", TextFlow.class);
+        waitUntil(flow::isVisible);
+
+        try {
+            robot.clickOn("#themeToggle");
+            org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+            assertThat(flow.isVisible()).isTrue();
+            Text first = (Text) flow.getChildren().get(0);
+            assertThat(first.getFill()).isEqualTo(
+                    javafx.scene.paint.Color.web(token(ThemeManager.Theme.LIGHT, "level-0")));
+            assertThat(strength.getBackground().getFills().get(0).getFill()).isEqualTo(
+                    javafx.scene.paint.Color.web(token(ThemeManager.Theme.LIGHT, "level-1")));
+            UiTestSupport.screenshot(robot, stage, "analyze-highlight-light");
+        } finally {
+            robot.clickOn("#themeToggle");
+        }
+    }
+
+    @Test
+    void securityShowsHashWithPrefixMarked(FxRobot robot) {
+        robot.clickOn("#securityBtn");
+        Text prefix = robot.lookup(".hash-prefix").queryAs(Text.class);
+        Text rest = robot.lookup(".hash-rest").queryAs(Text.class);
+        assertThat(prefix.getText() + rest.getText()).isEqualTo("5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8");
+        assertThat(prefix.getText()).isEqualTo("5BAA6");
+        assertThat(prefix.getFont().getFamily()).isEqualTo("IBM Plex Mono");
+    }
+
     @Test
     void navigationSwitchesScreens(FxRobot robot) {
         robot.clickOn("#generateBtn");

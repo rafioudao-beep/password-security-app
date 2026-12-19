@@ -421,6 +421,38 @@
 .breach-label.breach-ok { -fx-text-fill: -psa-level-4; }
 .breach-label.breach-unavailable, .breach-label.breach-pending { -fx-text-fill: -psa-muted; }
 
-/* Écran Sécurité */
-.security-text { -fx-font-size: 14px; }
-.security-step { -fx-font-size: 13px; -fx-padding: 0 0 0 10; }
+/* Écran Sécurité : un texte à lire, sans cartes, lignes courtes */
+.security-page {
+    -fx-padding: 40 56;
+}
+.security-section {
+    -fx-max-width: 640;
+}
+.security-text, .security-step, .security-item {
+    -fx-font-size: 14px;
+    -fx-line-spacing: 2;
+}
+.security-step {
+    -fx-padding: 0 0 0 4;
+}
+.security-item {
+    -fx-border-color: transparent transparent transparent -psa-border-strong;
+    -fx-border-width: 0 0 0 2;
+    -fx-padding: 0 0 0 12;
+}
+.hash-flow {
+    -fx-padding: 8 12;
+    -fx-background-color: -psa-raised;
+    -fx-background-radius: 6;
+}
+.hash-flow Text {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 15px;
+}
+.hash-prefix {
+    -fx-fill: -psa-accent;
+    -fx-underline: true;
+}
+.hash-rest {
+    -fx-fill: -psa-muted;
+}

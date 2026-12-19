@@ -86,7 +86,7 @@
                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                     <VBox GridPane.rowIndex="2" GridPane.columnIndex="0">
                         <Label text="Hors ligne, hachage lent"/>
-                        <Label text="bcrypt, Argon2 : 10 000 essais par seconde" styleClass="hint-label"
+                        <Label text="bcrypt, Argon2 : 10&#160;000 essais par seconde" styleClass="hint-label"
                                wrapText="true"/>
                     </VBox>
                     <Label fx:id="offlineSlowLabel" styleClass="crack-time-value" minWidth="-Infinity"

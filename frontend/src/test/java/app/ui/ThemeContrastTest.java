@@ -71,7 +71,7 @@ class ThemeContrastTest {
             }
             b.add(Arguments.of(theme, "border-strong", "raised", NON_TEXT));
             b.add(Arguments.of(theme, "border-strong", "surface", NON_TEXT));
-            b.add(Arguments.of(theme, "accent", "raised", NON_TEXT));
+            b.add(Arguments.of(theme, "accent", "raised", TEXT)); // préfixe de l'empreinte, écran Sécurité
         }
         return b.build();
     }

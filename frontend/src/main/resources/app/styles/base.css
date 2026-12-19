@@ -140,6 +140,13 @@
 .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
     -fx-text-fill: -psa-on-accent;
 }
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -psa-text, -psa-accent;
+    -fx-background-insets: 0, 2;
+}
+.menu-item:focused > .label {
+    -fx-text-fill: -psa-on-accent;
+}
 .tab-pane > .tab-header-area > .tab-header-background {
     -fx-background-color: transparent;
 }
@@ -351,10 +358,10 @@
 
 /* Niveau de robustesse : 5 segments, du rouge au vert */
 .strength-segment {
+    -fx-background-color: -psa-border-strong;
     -fx-pref-width: 56;
     -fx-pref-height: 10;
     -fx-background-radius: 3;
-    -fx-background-color: -psa-raised;
 }
 .strength-segment.filled.level-0 { -fx-background-color: -psa-level-0; }
 .strength-segment.filled.level-1 { -fx-background-color: -psa-level-1; }

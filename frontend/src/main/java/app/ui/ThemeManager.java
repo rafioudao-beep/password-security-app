@@ -1,6 +1,7 @@
 package app.ui;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import javafx.scene.Scene;
@@ -15,19 +16,35 @@ public final class ThemeManager {
     private static final String DEFAULT_NODE = "app/password-security-app";
     private static ThemeManager shared;
 
-    private final Preferences prefs;
+    private final Preferences prefs; // null : préférences inaccessibles, thème gardé en mémoire
+    private Theme active;
 
     public ThemeManager(Preferences prefs) {
         this.prefs = Objects.requireNonNull(prefs);
+        this.active = read();
+    }
+
+    private ThemeManager() {
+        this.prefs = null;
+        this.active = Theme.DARK;
     }
 
     /** Gestionnaire de l'application ; les tests choisissent un autre nœud avec {@code psa.prefs.node}. */
     public static synchronized ThemeManager shared() {
         if (shared == null) {
             String node = System.getProperty("psa.prefs.node", DEFAULT_NODE);
-            shared = new ThemeManager(Preferences.userRoot().node(node));
+            shared = fromNode(() -> Preferences.userRoot().node(node));
         }
         return shared;
+    }
+
+    /** Gestionnaire sur le nœud fourni, ou en mémoire seulement si le nœud est inaccessible. */
+    static ThemeManager fromNode(Supplier<Preferences> node) {
+        try {
+            return new ThemeManager(node.get());
+        } catch (RuntimeException e) { // SecurityException, nœud supprimé, etc.
+            return new ThemeManager();
+        }
     }
 
     public static String stylesheet(Theme theme) {
@@ -35,8 +52,12 @@ public final class ThemeManager {
         return ThemeManager.class.getResource("/app/styles/" + name).toExternalForm();
     }
 
-    /** Thème enregistré, ou le sombre si rien n'est lisible. */
+    /** Thème en cours : celui enregistré au lancement, puis celui choisi. */
     public Theme current() {
+        return active;
+    }
+
+    private Theme read() {
         try {
             return Theme.valueOf(prefs.get(KEY, Theme.DARK.name()));
         } catch (RuntimeException e) { // valeur inconnue ou préférences inaccessibles
@@ -52,12 +73,15 @@ public final class ThemeManager {
 
     /** Passe à l'autre thème, l'enregistre et l'applique ; renvoie le nouveau thème. */
     public Theme toggle(Scene scene) {
-        Theme next = current() == Theme.DARK ? Theme.LIGHT : Theme.DARK;
-        try {
-            prefs.put(KEY, next.name());
-            prefs.flush();
-        } catch (BackingStoreException | RuntimeException e) {
-            // Préférences indisponibles : le thème change quand même pour cette session.
+        Theme next = active == Theme.DARK ? Theme.LIGHT : Theme.DARK;
+        active = next;
+        if (prefs != null) {
+            try {
+                prefs.put(KEY, next.name());
+                prefs.flush();
+            } catch (BackingStoreException | RuntimeException e) {
+                // Préférences indisponibles : le thème change quand même pour cette session.
+            }
         }
         scene.getStylesheets().removeAll(stylesheet(Theme.DARK), stylesheet(Theme.LIGHT));
         scene.getStylesheets().add(stylesheet(next));

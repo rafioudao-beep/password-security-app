@@ -29,7 +29,7 @@ class ThemeContrastTest {
         }
     }
 
-    static Map<String, String> tokens(String file) throws IOException {
+    public static Map<String, String> tokens(String file) throws IOException {
         Map<String, String> map = new HashMap<>();
         Matcher m = TOKEN.matcher(read(file));
         while (m.find()) {
@@ -47,7 +47,7 @@ class ThemeContrastTest {
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     }
 
-    static double ratio(String a, String b) {
+    public static double ratio(String a, String b) {
         double la = luminance(a);
         double lb = luminance(b);
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
@@ -71,6 +71,7 @@ class ThemeContrastTest {
             }
             b.add(Arguments.of(theme, "border-strong", "raised", NON_TEXT));
             b.add(Arguments.of(theme, "border-strong", "surface", NON_TEXT));
+            b.add(Arguments.of(theme, "border-strong", "bg", NON_TEXT)); // segments vides de la jauge
             b.add(Arguments.of(theme, "accent", "raised", TEXT)); // préfixe de l'empreinte, écran Sécurité
         }
         return b.build();

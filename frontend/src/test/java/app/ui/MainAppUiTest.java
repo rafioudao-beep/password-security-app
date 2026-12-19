@@ -191,6 +191,53 @@ class MainAppUiTest {
     }
 
     @Test
+    void focusedTabPaneShowsRing(FxRobot robot) throws Exception {
+        robot.clickOn("#generateBtn");
+        javafx.scene.control.TabPane tabs = find(robot, "#modeTabs", javafx.scene.control.TabPane.class);
+        robot.interact(tabs::requestFocus);
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        javafx.scene.layout.Region selected = (javafx.scene.layout.Region) tabs.lookup(".tab:selected");
+        assertThat(selected.getBackground().getFills().get(0).getFill())
+                .isEqualTo(javafx.scene.paint.Color.web(token(ThemeManager.Theme.DARK, "text")));
+    }
+
+    @Test
+    void focusedChoiceItemIsReadable(FxRobot robot) throws Exception {
+        robot.clickOn("#generateBtn").clickOn("Phrase de passe");
+        javafx.scene.control.ChoiceBox<?> choice = find(robot, "#separatorChoice",
+                javafx.scene.control.ChoiceBox.class);
+        robot.interact(choice::show);
+        robot.type(javafx.scene.input.KeyCode.DOWN);
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        try {
+            Node item = robot.lookup(n -> n.getStyleClass().contains("menu-item") && n.isFocused())
+                    .query();
+            Label label = (Label) item.lookup(".label");
+            var bg = (javafx.scene.paint.Color) ((javafx.scene.layout.Region) item)
+                    .getBackground().getFills().get(0).getFill();
+            var fg = (javafx.scene.paint.Color) label.getTextFill();
+            assertThat(ThemeContrastTest.ratio(hex(fg), hex(bg))).as(label.getText())
+                    .isGreaterThanOrEqualTo(4.5);
+        } finally {
+            robot.interact(choice::hide);
+        }
+    }
+
+    private static String hex(javafx.scene.paint.Color c) {
+        return String.format("#%02X%02X%02X", Math.round(c.getRed() * 255),
+                Math.round(c.getGreen() * 255), Math.round(c.getBlue() * 255));
+    }
+
+    @Test
+    void emptySegmentsUseVisibleColour(FxRobot robot) throws Exception {
+        robot.clickOn("#analyzeBtn");
+        javafx.scene.layout.Region segment = robot.lookup(".strength-segment").queryAs(
+                javafx.scene.layout.Region.class);
+        assertThat(segment.getBackground().getFills().get(0).getFill())
+                .isEqualTo(javafx.scene.paint.Color.web(token(ThemeManager.Theme.DARK, "border-strong")));
+    }
+
+    @Test
     void toggleThemeWhileResultShown(FxRobot robot) throws Exception {
         api.respond(FakeApi.ANALYZE, 200, analysis(1, "Faible"));
         robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("xyz");

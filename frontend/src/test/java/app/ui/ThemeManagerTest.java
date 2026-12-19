@@ -67,6 +67,27 @@ class ThemeManagerTest {
     }
 
     @Test
+    void toggleStillFlipsWhenPreferencesRejectWrites() throws Exception {
+        Preferences broken = Preferences.userRoot().node("app/password-security-app-test/broken");
+        broken.removeNode(); // toute lecture ou écriture lève IllegalStateException
+        Scene scene = new Scene(new Pane());
+        ThemeManager themes = new ThemeManager(broken);
+        assertThat(themes.current()).isEqualTo(Theme.DARK);
+        assertThat(themes.toggle(scene)).isEqualTo(Theme.LIGHT);
+        assertThat(themes.toggle(scene)).isEqualTo(Theme.DARK);
+        assertThat(themes.current()).isEqualTo(Theme.DARK);
+    }
+
+    @Test
+    void unreachablePreferencesStartDark() {
+        ThemeManager themes = ThemeManager.fromNode(() -> {
+            throw new SecurityException("préférences interdites");
+        });
+        assertThat(themes.current()).isEqualTo(Theme.DARK);
+        assertThat(themes.toggle(new Scene(new Pane()))).isEqualTo(Theme.LIGHT);
+    }
+
+    @Test
     void bundledFontsAreLoaded() {
         MainApp.loadFonts();
         assertThat(Font.getFamilies()).contains("IBM Plex Sans", "IBM Plex Sans SmBld", "IBM Plex Sans Medm", "IBM Plex Mono");

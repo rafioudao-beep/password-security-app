@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.services.dto.AnalyzeResponse;
+import app.services.dto.BreachResponse;
 import app.services.dto.CrackTime;
 import app.services.dto.CrackTimes;
 import app.services.dto.Feedback;
@@ -264,5 +265,56 @@ class ApiClientTest {
         captureGenerate();
 
         assertThat(client.generatePassword(DEFAULT_OPTIONS).entropyBits()).isEqualTo(104.9);
+    }
+
+    @Test
+    void breachAsyncSendsPasswordAndParsesFound() throws Exception {
+        AtomicReference<JsonNode> sent = new AtomicReference<>();
+        server.createContext("/api/v2/breach", ex -> {
+            sent.set(JSON.readTree(ex.getRequestBody()));
+            reply(ex, 200, "{\"status\":\"found\",\"count\":42}");
+        });
+
+        BreachResponse response = client.breachAsync("pässword").get(5, TimeUnit.SECONDS);
+
+        assertThat(sent.get().get("password").asText()).isEqualTo("pässword");
+        assertThat(response.found()).isTrue();
+        assertThat(response.count()).isEqualTo(42);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"status\":\"maybe\",\"count\":0}",
+        "{\"status\":\"found\",\"count\":-1}",
+        "{\"status\":null,\"count\":0}",
+        "{\"count\":0}"
+    })
+    void invalidBreachResponseBecomesApiException(String body) {
+        server.createContext("/api/v2/breach", ex -> reply(ex, 200, body));
+
+        assertThatThrownBy(() -> client.breachAsync("x").get(5, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .cause().isInstanceOf(ApiClient.ApiException.class)
+                .hasMessage("Réponse invalide de l'API.");
+    }
+
+    @Test
+    void cancellingBreachAsyncMarksFutureCancelled() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        server.createContext("/api/v2/breach", ex -> {
+            arrived.countDown();
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            reply(ex, 200, "{\"status\":\"not_found\",\"count\":0}");
+        });
+
+        CompletableFuture<BreachResponse> future = client.breachAsync("x");
+        assertThat(arrived.await(5, TimeUnit.SECONDS)).isTrue();
+        future.cancel(true);
+
+        assertThat(future.isCancelled()).isTrue();
     }
 }

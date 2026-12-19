@@ -14,6 +14,7 @@ public class MainLayoutController {
     @FXML private Button homeBtn;
     @FXML private Button generateBtn;
     @FXML private Button analyzeBtn;
+    @FXML private Button securityBtn;
 
     @FXML
     public void initialize() {
@@ -39,6 +40,11 @@ public class MainLayoutController {
         setActiveButton(analyzeBtn);
     }
 
+    @FXML
+    public void showSecurity() {
+        loadView("/app/views/security.fxml");
+        setActiveButton(securityBtn);
+    }
 
     // Méthode utilitaire pour charger une vue FXML dans le contentPane
     private void loadView(String path) {
@@ -64,6 +70,7 @@ public class MainLayoutController {
         homeBtn.getStyleClass().remove("active");
         generateBtn.getStyleClass().remove("active");
         analyzeBtn.getStyleClass().remove("active");
+        securityBtn.getStyleClass().remove("active");
 
         activeBtn.getStyleClass().add("active");
     }

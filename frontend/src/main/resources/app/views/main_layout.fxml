@@ -27,6 +27,7 @@
                 <Button text="Accueil" onAction="#showHome" fx:id="homeBtn"/>
                 <Button text="Générer" onAction="#showGenerate" fx:id="generateBtn"/>
                 <Button text="Analyser" onAction="#showAnalyze" fx:id="analyzeBtn"/>
+                <Button text="Sécurité" onAction="#showSecurity" fx:id="securityBtn"/>
             </VBox>
 
         </VBox>

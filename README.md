@@ -48,10 +48,27 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
 - Les scores ont été comparés à ceux de zxcvbn sur 100 exemples : ils sont identiques. La méthode est
   décrite dans [docs/analyzer-validation.md](docs/analyzer-validation.md).
 
+### Fuites connues
+- L'écran Analyser vérifie si le mot de passe figure dans les fuites recensées par
+  [Have I Been Pwned](https://haveibeenpwned.com/Passwords). Le mot de passe ne quitte jamais la machine :
+  l'API calcule son empreinte SHA-1 et n'envoie que les 5 premiers caractères, puis compare la suite
+  localement (k-anonymity). Les réponses sont complétées par des entrées factices pour que leur taille
+  ne révèle rien.
+- La vérification part après une seconde sans frappe, ou sur le bouton « Vérifier ». La case
+  « Vérifier les fuites en ligne » coupe la vérification automatique ; le bouton reste disponible
+  pour une vérification volontaire. Hors ligne, l'analyse locale reste complète.
+- Un mot de passe trouvé dans une fuite est classé « Très faible », quelle que soit l'estimation.
+
+### Sécurité
+- Un écran « Sécurité » explique la vérification des fuites, la différence entre l'entropie du
+  générateur et l'estimation de l'analyseur, et les hypothèses des temps de cassage.
+- Le [modèle de menaces](docs/THREAT_MODEL.md) détaille ce que l'application protège, contre qui, et ses
+  limites connues.
+
 ## Architecture
 
 ```
-JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)
+JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)  ──HTTPS, préfixe SHA-1──>  Pwned Passwords
 ```
 
 | Partie | Technologies | Points d'entrée |
@@ -103,7 +120,8 @@ dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque ex
 | `POST /api/v2/generate` | Mot de passe : `{"length": 16, "lowercase": true, "uppercase": true, "digits": true, "symbols": true, "exclude_ambiguous": false}` ; tous les champs sont facultatifs, la longueur va de 8 à 128 | `{"password": "...", "entropy_bits": 104.6}` |
 | `POST /api/v2/generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
 | `POST /api/v2/analyze` | `{"password": "..."}` : 1 à 256 caractères | voir ci-dessous |
-| `GET /api/v2/health` | | `{"status": "ok", "version": "2.0.0"}` |
+| `POST /api/v2/breach` | `{"password": "..."}` : 1 à 256 caractères | `{"status": "found", "count": 9545824}` ; `status` vaut `found`, `not_found` ou `unavailable` (hors ligne ou service en panne) |
+| `GET /api/v2/health` | | `{"status": "ok", "version": "2.1.0"}` |
 
 Réponse de l'analyse (extrait) :
 
@@ -130,6 +148,7 @@ password-security-app/
 │   │   ├── main.py            # application Flask et gestion des erreurs
 │   │   ├── api_v2.py          # routes /api/v2 et validation des entrées
 │   │   ├── analysis/          # moteur d'analyse : motifs, essais, temps, conseils
+│   │   ├── breach.py          # vérification des fuites (k-anonymity)
 │   │   ├── services/          # génération de mots de passe et de phrases de passe
 │   │   └── data/              # dictionnaires classés, liste de mots français
 │   ├── tools/                 # construction des dictionnaires, comparaison avec zxcvbn
@@ -140,6 +159,7 @@ password-security-app/
 │   ├── src/main/resources/app/  # vues FXML, styles CSS
 │   ├── src/test/java/app/     # tests unitaires et d'interface
 │   └── pom.xml
+├── docs/                      # modèle de menaces, validation de l'analyseur
 └── .github/workflows/ci.yml
 ```
 

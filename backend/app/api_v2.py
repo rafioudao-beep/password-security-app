@@ -2,6 +2,7 @@
 
 from flask import Blueprint, jsonify, request
 
+from app import breach
 from app.analysis import analyze
 from app.services.generator import generate_password, password_entropy_bits
 from app.services.passphrase import SEPARATORS, generate_passphrase, passphrase_entropy_bits
@@ -41,21 +42,35 @@ def health():
     return jsonify({"status": "ok", "version": __version__})
 
 
-@api_v2.post("/analyze")
-def analyze_password():
+def read_password():
+    """Return (password, None) for a valid request, or (None, error response)."""
     data = read_json_object()
     if data is None:
-        return error("Corps JSON invalide : un objet est attendu.")
-
+        return None, error("Corps JSON invalide : un objet est attendu.")
     password = data.get("password")
     if not isinstance(password, str) or not password:
-        return error("'password' doit être une chaîne non vide.")
+        return None, error("'password' doit être une chaîne non vide.")
     if len(password) > MAX_ANALYZED_LENGTH:
-        return error(f"'password' ne doit pas dépasser {MAX_ANALYZED_LENGTH} caractères.")
+        return None, error(f"'password' ne doit pas dépasser {MAX_ANALYZED_LENGTH} caractères.")
     if any(0xD800 <= ord(c) <= 0xDFFF for c in password):
-        return error("'password' contient des caractères invalides.")
+        return None, error("'password' contient des caractères invalides.")
+    return password, None
 
+
+@api_v2.post("/analyze")
+def analyze_password():
+    password, failure = read_password()
+    if failure:
+        return failure
     return jsonify(analyze(password))
+
+
+@api_v2.post("/breach")
+def breach_check():
+    password, failure = read_password()
+    if failure:
+        return failure
+    return jsonify(breach.check_breach(password))
 
 
 @api_v2.post("/generate")

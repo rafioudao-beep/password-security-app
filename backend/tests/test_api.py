@@ -34,7 +34,7 @@ def test_generate_rejects_invalid_length(client, length):
     assert "error" in res.get_json()
 
 
-@pytest.mark.parametrize("path", ["/api/v2/generate", "/api/v2/analyze"])
+@pytest.mark.parametrize("path", ["/api/v2/generate", "/api/v2/analyze", "/api/v2/breach"])
 def test_endpoints_reject_missing_or_invalid_json(client, path):
     assert client.post(path).status_code == 400
     assert client.post(path, data="not json", content_type="application/json").status_code == 400
@@ -88,9 +88,10 @@ def test_analyze_accepts_backslashes_and_quotes(client):
     assert res.status_code == 200
 
 
+@pytest.mark.parametrize("path", ["/api/v2/analyze", "/api/v2/breach"])
 @pytest.mark.parametrize("password", ["", None, 123, "x" * 257])
-def test_analyze_rejects_invalid_password(client, password):
-    res = client.post("/api/v2/analyze", json={"password": password})
+def test_password_endpoints_reject_invalid_password(client, path, password):
+    res = client.post(path, json={"password": password})
     assert res.status_code == 400
     assert "error" in res.get_json()
 
@@ -174,3 +175,44 @@ def test_generate_passphrase_rejects(client, extra):
     res = client.post("/api/v2/generate", json={"mode": "passphrase", **extra})
     assert res.status_code == 400
     assert "error" in res.get_json()
+
+
+def test_breach_found(client, monkeypatch):
+    import app.breach
+
+    monkeypatch.setattr(
+        app.breach, "fetch_range", lambda prefix: "1E4C9B93F3F0682250B6CF8331B7EE68FD8:3"
+    )
+    res = client.post("/api/v2/breach", json={"password": "password"})
+    assert res.status_code == 200
+    assert res.get_json() == {"status": "found", "count": 3}
+
+
+def test_breach_unavailable_without_network(client):
+    res = client.post("/api/v2/breach", json={"password": "password"})
+    assert res.status_code == 200
+    assert res.get_json() == {"status": "unavailable", "count": 0}
+
+
+def test_breach_rejects_lone_surrogate(client):
+    res = client.post(
+        "/api/v2/breach", data='{"password": "\\ud800a"}', content_type="application/json"
+    )
+    assert res.status_code == 400
+
+
+def test_breach_does_not_log_password_or_prefix(client, monkeypatch, caplog):
+    import urllib.error
+
+    import app.breach
+
+    def fail(prefix):
+        raise urllib.error.URLError(f"cannot reach range/{prefix}")
+
+    monkeypatch.setattr(app.breach, "fetch_range", fail)
+    caplog.set_level(logging.DEBUG)
+    res = client.post("/api/v2/breach", json={"password": "password"})
+    assert res.get_json()["status"] == "unavailable"
+    assert "password" not in caplog.text.replace("/api/v2/", "")
+    assert "5BAA6" not in caplog.text
+    assert "5BAA6" not in res.get_data(as_text=True)

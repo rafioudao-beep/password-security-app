@@ -6,6 +6,12 @@
 Application de bureau pour générer des mots de passe robustes et analyser ceux que l'on utilise déjà.
 Une interface JavaFX dialogue avec une API Python/Flask qui tourne en local.
 
+![Analyse de « Azerty1998! » pendant la saisie : motifs surlignés, niveau Très faible, 624 apparitions dans des fuites connues](docs/images/demo.gif)
+
+| Analyse, thème clair | Génération, thème sombre |
+|---|---|
+| ![Écran Analyser en thème clair](docs/images/analyze-light.png) | ![Écran Générer en thème sombre](docs/images/generate-dark.png) |
+
 ## Fonctionnalités
 
 ### Génération
@@ -59,11 +65,9 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
   pour une vérification volontaire. Hors ligne, l'analyse locale reste complète.
 - Un mot de passe trouvé dans une fuite est classé « Très faible », quelle que soit l'estimation.
 
-### Sécurité
-- Un écran « Sécurité » explique la vérification des fuites, la différence entre l'entropie du
-  générateur et l'estimation de l'analyseur, et les hypothèses des temps de cassage.
-- Le [modèle de menaces](docs/THREAT_MODEL.md) détaille ce que l'application protège, contre qui, et ses
-  limites connues.
+### Écran Sécurité
+Il explique la vérification des fuites, la différence entre l'entropie du générateur et l'estimation de
+l'analyseur, et les hypothèses des temps de cassage.
 
 ### Interface
 - Thème sombre par défaut et thème clair, au choix en bas de la barre latérale. Le choix est gardé
@@ -74,10 +78,30 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
   en Plex Mono, où `0` et `O`, `1`, `l` et `I` ne se confondent pas.
 - Tout se fait aussi au clavier, avec un contour de focus visible.
 
+## Choix de sécurité
+
+Le [modèle de menaces](docs/THREAT_MODEL.md) détaille chaque mesure, le fichier qui l'applique et les
+limites connues. Les principales :
+- Le mot de passe ne quitte pas la machine. Pour les fuites, seuls 5 caractères hexadécimaux de son
+  empreinte SHA-1 partent vers Have I Been Pwned, et la taille des réponses ne trahit rien.
+- Seule l'interface peut utiliser l'API. À chaque lancement, l'interface tire un jeton de 32 octets et le
+  transmet à l'API sur son entrée standard, que les autres programmes ne voient pas, alors qu'ils voient
+  les arguments et les variables d'environnement d'un processus. Une requête sans ce jeton reçoit une erreur 401.
+- L'API ne survit pas à l'interface. Elle s'arrête quand son entrée standard se ferme, ce qui arrive
+  aussi si l'interface plante.
+- Ni le mot de passe ni le jeton ne sont journalisés ou renvoyés dans un message d'erreur, et des tests
+  le vérifient. Rien n'est écrit sur le disque.
+- Le presse-papier est nettoyé 30 secondes après une copie, et seulement s'il contient encore le mot
+  de passe copié.
+
 ## Architecture
 
-```
-JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)  ──HTTPS, préfixe SHA-1──>  Pwned Passwords
+```mermaid
+flowchart LR
+    UI["Interface JavaFX<br/>frontend/"] -- "lance, envoie le jeton sur stdin" --> API
+    API -- "PSA_READY &lt;port&gt; sur stdout" --> UI
+    UI -- "HTTP 127.0.0.1:&lt;port&gt;<br/>Authorization: Bearer &lt;jeton&gt;" --> API["API Flask<br/>backend/"]
+    API -- "HTTPS, 5 caractères<br/>de l'empreinte SHA-1" --> HIBP["Pwned Passwords<br/>(Have I Been Pwned)"]
 ```
 
 | Partie | Technologies | Points d'entrée |
@@ -86,25 +110,36 @@ JavaFX (frontend/)  ──HTTP, 127.0.0.1:5000──>  Flask (backend/)  ──H
 | Frontend | Java 17, JavaFX 21, Maven, Jackson, JUnit, TestFX | `frontend/src/main/java/app/MainApp.java` |
 | Qualité | GitHub Actions | `.github/workflows/ci.yml` |
 
-L'API n'écoute que sur `127.0.0.1`, refuse les noms d'hôte non locaux et les requêtes trop volumineuses,
-et n'active le mode debug que si `FLASK_DEBUG=1`.
+L'API n'écoute que sur `127.0.0.1`, sur un port choisi par le système. Elle refuse les requêtes sans jeton,
+les noms d'hôte non locaux et les requêtes trop volumineuses, et n'active le mode debug que si `FLASK_DEBUG=1`.
 
 ## Lancer l'application
 
 Prérequis : [uv](https://docs.astral.sh/uv/) et un JDK 17 ou plus récent. Maven et JavaFX sont téléchargés
 automatiquement par le Maven Wrapper.
 
-1. Démarrer l'API :
-   ```bash
-   cd backend
-   uv sync
-   uv run python -m app.main
-   ```
-2. Dans un second terminal, lancer l'interface :
-   ```bash
-   cd frontend
-   ./mvnw javafx:run        # Windows : mvnw.cmd javafx:run
-   ```
+```bash
+cd frontend
+./mvnw javafx:run        # Windows : mvnw.cmd javafx:run
+```
+
+L'interface lance l'API toute seule (`uv run` installe ses dépendances au premier lancement) et l'arrête à
+la fermeture.
+
+### Mode développement
+
+Pour travailler sur l'API, on peut la lancer à la main. Elle écoute alors sur le port 5000 et affiche un
+jeton de session, ainsi que la commande à copier pour y brancher l'interface :
+
+```bash
+cd backend
+uv run python -m app.main
+```
+
+```bash
+cd frontend
+./mvnw javafx:run -Dpsa.api.url=http://127.0.0.1:5000 -Dpsa.api.token=<jeton affiché>
+```
 
 ## Tests
 
@@ -121,8 +156,13 @@ cd frontend
 Les tests demandent un JDK 21 ou plus récent ; le code reste compilé pour Java 17.
 Les tests d'interface tournent sans écran (TestFX et Monocle) et enregistrent une capture de chaque écran
 dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque exécution.
+Les images de ce README viennent de `ReadmeCapturesUiTest`, qui pilote l'interface face à la vraie API
+(`./mvnw test -Dtest=ReadmeCapturesUiTest -Dpsa.readme.captures=true`).
 
 ## API
+
+Chaque requête doit porter l'en-tête `Authorization: Bearer <jeton>` ; sans lui, l'API répond `401` et
+`{"error": "Jeton manquant ou invalide."}`.
 
 | Méthode et route | Corps | Réponse |
 |---|---|---|
@@ -130,7 +170,7 @@ dans `frontend/target/ui-screenshots/`. La CI publie ces captures avec chaque ex
 | `POST /api/v2/generate` | Phrase de passe : `{"mode": "passphrase", "words": 6, "separator": "-", "capitalize": false, "add_digit": false}` ; 4 à 10 mots, séparateur parmi `-` `.` `_` et l'espace | `{"password": "...", "entropy_bits": 77.4}` |
 | `POST /api/v2/analyze` | `{"password": "..."}` : 1 à 256 caractères | voir ci-dessous |
 | `POST /api/v2/breach` | `{"password": "..."}` : 1 à 256 caractères | `{"status": "found", "count": 9545824}` ; `status` vaut `found`, `not_found` ou `unavailable` (hors ligne ou service en panne) |
-| `GET /api/v2/health` | | `{"status": "ok", "version": "2.2.0"}` |
+| `GET /api/v2/health` | | `{"status": "ok", "version": "2.3.0"}` |
 
 Réponse de l'analyse (extrait) :
 
@@ -154,7 +194,7 @@ Une entrée invalide renvoie le code `400` et `{"error": "message"}` ; une route
 password-security-app/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py            # application Flask et gestion des erreurs
+│   │   ├── main.py            # application Flask, jeton, lancement par l'interface
 │   │   ├── api_v2.py          # routes /api/v2 et validation des entrées
 │   │   ├── analysis/          # moteur d'analyse : motifs, essais, temps, conseils
 │   │   ├── breach.py          # vérification des fuites (k-anonymity)
@@ -168,7 +208,7 @@ password-security-app/
 │   ├── src/main/resources/app/  # vues FXML, thèmes CSS, polices
 │   ├── src/test/java/app/     # tests unitaires et d'interface
 │   └── pom.xml
-├── docs/                      # modèle de menaces, validation de l'analyseur
+├── docs/                      # modèle de menaces, validation de l'analyseur, images
 └── .github/workflows/ci.yml
 ```
 

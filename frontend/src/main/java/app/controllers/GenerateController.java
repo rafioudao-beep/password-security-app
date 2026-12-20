@@ -99,7 +99,7 @@ public class GenerateController {
 
         Thread worker = new Thread(() -> {
             try {
-                ApiClient api = ApiClient.getDefault();
+                ApiClient api = ApiClient.current();
                 GenerateResponse response = passphrase
                         ? api.generatePassphrase(passphraseOptions)
                         : api.generatePassword(passwordOptions);
@@ -108,7 +108,7 @@ public class GenerateController {
                     entropyLabel.setText(EntropyFormat.format(response.entropyBits()));
                     StyleSetter.clear(errorlabel);
                 });
-            } catch (ApiClient.ApiException e) {
+            } catch (ApiClient.ApiException | ApiClient.ApiUnavailableException e) {
                 Platform.runLater(() -> setErrorStyle(errorlabel, e.getMessage()));
             } catch (Exception e) {
                 Platform.runLater(() ->

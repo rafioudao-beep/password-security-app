@@ -84,6 +84,8 @@ public class AnalyzeController {
         debounce.setOnFinished(event -> analyze(passwordField.getText()));
         breachDebounce.setOnFinished(event -> checkBreach(passwordField.getText()));
         passwordField.textProperty().addListener((obs, old, text) -> onTextChanged(text));
+        // Saisie faite pendant le démarrage de l'API : l'analyser dès qu'elle est prête.
+        ApiClient.whenReady(() -> Platform.runLater(this::retryAfterStartup));
     }
 
     @FXML
@@ -164,7 +166,12 @@ public class AnalyzeController {
         cancelBreach();
         long current = breachGeneration;
         showBreach("Vérification des fuites…", "breach-pending");
-        breachPending = ApiClient.getDefault().breachAsync(password);
+        try {
+            breachPending = ApiClient.current().breachAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showBreach("", null); // la raison est déjà affichée sous le champ
+            return;
+        }
         breachPending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != breachGeneration) {
                 return; // réponse périmée : le texte ou l'option a changé depuis
@@ -209,13 +216,29 @@ public class AnalyzeController {
         }
     }
 
+    private void retryAfterStartup() {
+        String password = passwordField.getText();
+        if (password.isEmpty()) {
+            return;
+        }
+        analyze(password);
+        if (breachCheckBox.isSelected()) {
+            checkBreach(password);
+        }
+    }
+
     private void analyze(String password) {
         if (password.isEmpty()) {
             return;
         }
         cancelPending();
         long current = generation;
-        pending = ApiClient.getDefault().analyzeAsync(password);
+        try {
+            pending = ApiClient.current().analyzeAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showError(e.getMessage());
+            return;
+        }
         pending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != generation) {
                 return; // réponse périmée : le texte a changé depuis

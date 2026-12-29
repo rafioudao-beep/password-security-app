@@ -108,7 +108,7 @@ public class GenerateController {
                 Platform.runLater(() -> setErrorStyle(errorlabel, e.getMessage()));
             } catch (Exception e) {
                 Platform.runLater(() ->
-                        setErrorStyle(errorlabel, 
+                        setErrorStyle(errorlabel,
                                 "L'application ne répond pas. Fermez-la puis relancez-la."));
                 e.printStackTrace();
             } finally {

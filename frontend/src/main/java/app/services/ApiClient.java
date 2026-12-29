@@ -28,7 +28,7 @@ public final class ApiClient {
 
     private static final String DEFAULT_URL = "http://127.0.0.1:5000";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
-    private static final String INVALID_RESPONSE = 
+    private static final String INVALID_RESPONSE =
             "L'application ne répond pas correctement. Fermez-la puis relancez-la.";
     // Champs absents ou nuls = réponse invalide (pas de valeur par défaut silencieuse).
     private static final ObjectMapper JSON = new ObjectMapper()

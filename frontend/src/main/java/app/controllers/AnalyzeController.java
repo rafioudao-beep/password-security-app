@@ -39,9 +39,9 @@ public class AnalyzeController {
             "Vérification des fuites indisponible. Le reste de l'analyse est complet.";
     private static final String[] BREACH_CLASSES =
             {"breach-found", "breach-ok", "breach-unavailable", "breach-pending"};
-    private static final String INVALID_RESPONSE = 
+    private static final String INVALID_RESPONSE =
             "L'application ne répond pas correctement. Fermez-la puis relancez-la.";
-    private static final String API_DOWN = 
+    private static final String API_DOWN =
             "L'application ne répond pas. Fermez-la puis relancez-la.";
     private static final String[] LEVEL_CLASSES =
             {"level-0", "level-1", "level-2", "level-3", "level-4"};

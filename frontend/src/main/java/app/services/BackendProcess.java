@@ -37,6 +37,10 @@ public final class BackendProcess {
     private static final Pattern READY = Pattern.compile("PSA_READY (\\d{1,5})");
     private static final long STOP_GRACE_SECONDS = 3;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String TOO_SLOW =
+            "L'application met trop de temps à démarrer. Fermez-la puis relancez-la.";
+    private static final String STOPPED =
+            "L'application a rencontré un problème. Fermez-la puis relancez-la.";
 
     /** Échec du lancement, avec un message lisible par l'utilisateur. */
     public static class BackendException extends Exception {
@@ -75,16 +79,17 @@ public final class BackendProcess {
     public static BackendProcess start(List<String> command, Path workDir, Duration readyTimeout)
             throws BackendException {
         if (!Files.isDirectory(workDir)) {
-            throw new BackendException("Impossible de lancer l'API : dossier "
-                    + workDir.toAbsolutePath().normalize() + " introuvable.");
+            log("backend folder not found: " + workDir.toAbsolutePath().normalize());
+            throw new BackendException("Il manque des fichiers pour démarrer l'application.");
         }
         String token = newToken();
         Process process;
         try {
             process = new ProcessBuilder(command).directory(workDir.toFile()).start();
         } catch (IOException e) {
+            log(e.getMessage());
             throw new BackendException(
-                    "Impossible de lancer l'API : " + command.get(0) + " est introuvable.");
+                    "Impossible de lancer un composant de l'application : " + command.get(0) + ".");
         }
         drain(process.getErrorStream(), System.err, "psa-backend-stderr");
         CompletableFuture<Integer> port = readPort(process.getInputStream());
@@ -103,11 +108,12 @@ public final class BackendProcess {
             return new BackendProcess(process, stdin, announced, token);
         } catch (TimeoutException e) {
             kill(process, List.of());
-            throw new BackendException("L'API n'a pas démarré en " + readyTimeout.toSeconds() + " s.");
+            log("API not ready after " + readyTimeout.toSeconds() + " s");
+            throw new BackendException(TOO_SLOW);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             kill(process, List.of());
-            throw new BackendException("Démarrage de l'API interrompu.");
+            throw new BackendException("Démarrage interrompu.");
         } catch (ExecutionException e) {
             kill(process, List.of());
             throw new BackendException(earlyExit(process));
@@ -133,7 +139,8 @@ public final class BackendProcess {
     public void onUnexpectedExit(Consumer<String> handler) {
         process.onExit().thenAccept(exited -> {
             if (!stopping) {
-                handler.accept("L'API s'est arrêtée (code " + exited.exitValue() + ").");
+                log("API stopped unexpectedly, exit code " + exited.exitValue());
+                handler.accept(STOPPED);
             }
         });
     }
@@ -216,7 +223,13 @@ public final class BackendProcess {
     }
 
     private static String earlyExit(Process process) {
-        return "L'API s'est arrêtée au démarrage (code " + exitCode(process) + ").";
+        log("API stopped during startup, exit code " + exitCode(process));
+        return STOPPED;
+    }
+
+    /** Détail technique, pour le terminal seulement : l'écran affiche un message simple. */
+    private static void log(String detail) {
+        System.err.println("psa-backend: " + detail);
     }
 
     private static int exitCode(Process process) {

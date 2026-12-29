@@ -21,7 +21,7 @@ import org.testfx.framework.junit5.Start;
 @ExtendWith(ApplicationExtension.class)
 class ApiStartingUiTest {
 
-    private static final String STARTING = "Démarrage de l'API…";
+    private static final String STARTING = "Démarrage en cours…";
 
     private static FakeApi api;
     private static CompletableFuture<ApiClient> starting;

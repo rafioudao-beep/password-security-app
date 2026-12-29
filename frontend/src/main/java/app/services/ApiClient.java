@@ -28,14 +28,15 @@ public final class ApiClient {
 
     private static final String DEFAULT_URL = "http://127.0.0.1:5000";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
-    private static final String INVALID_RESPONSE = "Réponse invalide de l'API.";
+    private static final String INVALID_RESPONSE = 
+            "L'application ne répond pas correctement. Fermez-la puis relancez-la.";
     // Champs absents ou nuls = réponse invalide (pas de valeur par défaut silencieuse).
     private static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
             .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES);
 
-    private static final String STARTING = "Démarrage de l'API…";
+    private static final String STARTING = "Démarrage en cours…";
 
     private static volatile CompletableFuture<ApiClient> defaultClient;
 
@@ -250,6 +251,7 @@ public final class ApiClient {
         } catch (JsonProcessingException ignored) {
             // corps non JSON : message générique ci-dessous
         }
-        return "Erreur HTTP " + response.statusCode();
+        System.err.println("API error without a message: HTTP " + response.statusCode());
+        return INVALID_RESPONSE;
     }
 }

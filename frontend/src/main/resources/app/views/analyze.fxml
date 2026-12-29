@@ -43,7 +43,6 @@
                 <Region styleClass="strength-segment"/>
             </HBox>
             <Label fx:id="strengthLabel" styleClass="badge"/>
-            <Label fx:id="guessesLabel" styleClass="hint-label"/>
         </HBox>
 
         <!-- Fuites connues -->
@@ -52,7 +51,7 @@
                       onAction="#onBreachOptionChanged" minWidth="-Infinity">
                 <tooltip>
                     <Tooltip wrapText="true" maxWidth="380"
-                             text="Seuls les 5 premiers caractères de l'empreinte SHA-1 du mot de passe sont envoyés à Have I Been Pwned. La comparaison se fait sur cet ordinateur : le mot de passe ne quitte jamais la machine."/>
+                             text="Votre mot de passe n'est jamais envoyé. L'écran Sécurité explique comment la vérification se fait."/>
                 </tooltip>
             </CheckBox>
             <Button fx:id="breachButton" text="Vérifier" onAction="#checkBreachNow"
@@ -73,40 +72,40 @@
                         <ColumnConstraints halignment="RIGHT"/>
                     </columnConstraints>
                     <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
-                        <Label text="En ligne, avec limitation"/>
+                        <Label text="Sur un site qui limite les essais"/>
                         <Label text="100 essais par heure" styleClass="hint-label" wrapText="true"/>
                     </VBox>
                     <Label fx:id="onlineThrottledLabel" styleClass="crack-time-value" minWidth="-Infinity"
                            GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                     <VBox GridPane.rowIndex="1" GridPane.columnIndex="0">
-                        <Label text="En ligne, sans limitation"/>
+                        <Label text="Sur un site sans limite d'essais"/>
                         <Label text="10 essais par seconde" styleClass="hint-label" wrapText="true"/>
                     </VBox>
                     <Label fx:id="onlineUnthrottledLabel" styleClass="crack-time-value" minWidth="-Infinity"
                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                     <VBox GridPane.rowIndex="2" GridPane.columnIndex="0">
-                        <Label text="Hors ligne, hachage lent"/>
-                        <Label text="bcrypt, Argon2 : 10&#160;000 essais par seconde" styleClass="hint-label"
+                        <Label text="Données volées, site bien protégé"/>
+                        <Label text="10&#160;000 essais par seconde" styleClass="hint-label"
                                wrapText="true"/>
                     </VBox>
                     <Label fx:id="offlineSlowLabel" styleClass="crack-time-value" minWidth="-Infinity"
                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                     <VBox GridPane.rowIndex="3" GridPane.columnIndex="0">
-                        <Label text="Hors ligne, hachage rapide"/>
-                        <Label text="MD5, SHA-1 sur GPU : 10 milliards d'essais par seconde"
+                        <Label text="Données volées, site mal protégé"/>
+                        <Label text="10 milliards d'essais par seconde"
                                styleClass="hint-label" wrapText="true"/>
                     </VBox>
                     <Label fx:id="offlineFastLabel" styleClass="crack-time-value" minWidth="-Infinity"
                            GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                 </GridPane>
-                <Label text="Ordres de grandeur, selon les hypothèses ci-dessus." styleClass="hint-label"
+                <Label text="Ces temps sont des ordres de grandeur." styleClass="hint-label"
                        wrapText="true"/>
             </VBox>
 
             <VBox fx:id="tipsCard" spacing="8" styleClass="card, result-card" HBox.hgrow="ALWAYS"
                   minWidth="0" prefWidth="100">
                 <Label text="Ce que l'analyse a trouvé" styleClass="card-title"/>
-                <Label fx:id="tipsEmptyLabel" text="Les motifs trouvés s'afficheront ici."
+                <Label fx:id="tipsEmptyLabel" text="Les points faibles trouvés s'afficheront ici."
                        styleClass="hint-label" wrapText="true"/>
                 <VBox fx:id="matchesContainer" spacing="3"/>
                 <Label fx:id="warningLabel" styleClass="warning-label" wrapText="true" minHeight="-Infinity"/>

@@ -68,21 +68,21 @@ class BackendProcessTest {
     void timeoutGivesClearMessage() {
         assertThatThrownBy(() -> BackendProcess.start(fake("silent"), WORK_DIR, Duration.ofSeconds(1)))
                 .isInstanceOf(BackendProcess.BackendException.class)
-                .hasMessage("L'API n'a pas démarré en 1 s.");
+                .hasMessage("L'application met trop de temps à démarrer. Fermez-la puis relancez-la.");
     }
 
     @Test
-    void earlyExitGivesExitCode() {
+    void earlyExitGivesClearMessage() {
         assertThatThrownBy(() -> BackendProcess.start(fake("exit3"), WORK_DIR, TIMEOUT))
                 .isInstanceOf(BackendProcess.BackendException.class)
-                .hasMessage("L'API s'est arrêtée au démarrage (code 3).");
+                .hasMessage("L'application a rencontré un problème. Fermez-la puis relancez-la.");
     }
 
     @Test
     void uvMissingGivesClearMessage() {
         assertThatThrownBy(() -> BackendProcess.start(List.of("uv-psa-missing-xyz"), WORK_DIR, TIMEOUT))
                 .isInstanceOf(BackendProcess.BackendException.class)
-                .hasMessage("Impossible de lancer l'API : uv-psa-missing-xyz est introuvable.");
+                .hasMessage("Impossible de lancer un composant de l'application : uv-psa-missing-xyz.");
     }
 
     @Test
@@ -98,7 +98,7 @@ class BackendProcessTest {
         backend.onUnexpectedExit(reported::complete);
         backend.processHandle().destroyForcibly();
         assertThat(reported.get(5, java.util.concurrent.TimeUnit.SECONDS))
-                .matches("L'API s'est arrêtée \\(code -?\\d+\\)\\.");
+                .isEqualTo("L'application a rencontré un problème. Fermez-la puis relancez-la.");
     }
 
     @Test

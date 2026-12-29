@@ -95,7 +95,7 @@ class ApiClientTest {
         ApiClient.setDefault(new CompletableFuture<>());
         assertThatThrownBy(ApiClient::current)
                 .isInstanceOf(ApiClient.ApiUnavailableException.class)
-                .hasMessage("Démarrage de l'API…");
+                .hasMessage("Démarrage en cours…");
     }
 
     @Test
@@ -188,7 +188,7 @@ class ApiClientTest {
         assertThatThrownBy(() -> client.analyzeAsync("x").get(5, TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class)
                 .cause().isInstanceOf(ApiClient.ApiException.class)
-                .hasMessage("Réponse invalide de l'API.");
+                .hasMessage("L'application ne répond pas correctement. Fermez-la puis relancez-la.");
     }
 
     @Test
@@ -246,7 +246,7 @@ class ApiClientTest {
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
-                .hasMessage("Erreur HTTP 500");
+                .hasMessage("L'application ne répond pas correctement. Fermez-la puis relancez-la.");
     }
 
     @Test
@@ -275,7 +275,7 @@ class ApiClientTest {
 
         assertThatThrownBy(() -> client.generatePassword(DEFAULT_OPTIONS))
                 .isInstanceOf(ApiClient.ApiException.class)
-                .hasMessage("Réponse invalide de l'API.");
+                .hasMessage("L'application ne répond pas correctement. Fermez-la puis relancez-la.");
     }
 
     private AtomicReference<JsonNode> captureGenerate() {
@@ -352,7 +352,7 @@ class ApiClientTest {
         assertThatThrownBy(() -> client.breachAsync("x").get(5, TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class)
                 .cause().isInstanceOf(ApiClient.ApiException.class)
-                .hasMessage("Réponse invalide de l'API.");
+                .hasMessage("L'application ne répond pas correctement. Fermez-la puis relancez-la.");
     }
 
     @Test

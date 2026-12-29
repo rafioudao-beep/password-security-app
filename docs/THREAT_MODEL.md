@@ -54,7 +54,7 @@ ni comptes, ni synchronisation, ni base de données.
 | L'API reste active après la fermeture ou le plantage de l'interface | Programme local | L'API s'arrête dès que son entrée standard se ferme, ce que fait le système quand l'interface disparaît. À la fermeture normale, l'interface arrête aussi de force le processus et ses descendants après 3 s. | `backend/app/main.py`, `BackendProcess.java` |
 | Une page web vise l'API par DNS rebinding | Page web | `TRUSTED_HOSTS` : seuls `127.0.0.1` et `localhost` sont acceptés comme hôte, les autres reçoivent une erreur 400 | `backend/app/main.py` |
 | Une requête énorme épuise la mémoire ou le processeur | Programme local, page web | Corps limité à 16 Kio, mot de passe limité à 256 caractères, analyse limitée aux 100 premiers caractères (environ 0,4 s au pire) | `backend/app/main.py`, `backend/app/api_v2.py`, `backend/app/analysis/engine.py` |
-| Le mot de passe se retrouve dans un journal | Quiconque lit les journaux | Aucun journal du mot de passe. En cas d'erreur, seul le type d'exception est journalisé, jamais son message (qui pourrait citer une partie du mot de passe). Les erreurs renvoyées au client ne citent pas non plus le mot de passe. | `backend/app/main.py`, tests `test_*_does_not_log_*` |
+| Le mot de passe se retrouve dans un journal | Quiconque lit les journaux | Aucun journal du mot de passe. En cas d'erreur, seul le type d'exception est journalisé, jamais son message (qui pourrait citer une partie du mot de passe) ; lancée par l'interface, l'API ignore `FLASK_DEBUG`, qui réactiverait les traces complètes. Les erreurs renvoyées au client ne citent pas non plus le mot de passe. | `backend/app/main.py`, tests `test_*_does_not_log_*` |
 | Le mot de passe part sur Internet | Réseau, Have I Been Pwned | k-anonymity : seuls les 5 premiers caractères de l'empreinte SHA-1 sont envoyés. Have I Been Pwned renvoie toutes les fins d'empreintes connues pour ce préfixe et la comparaison se fait localement. | `backend/app/breach.py` |
 | La taille de la réponse révèle si le mot de passe a fuité | Réseau | En-tête `Add-Padding: true` : le service ajoute des entrées factices (comptées 0) pour que toutes les réponses fassent entre 800 et 1 000 lignes | `backend/app/breach.py` |
 | Interception ou falsification de la réponse | Réseau | HTTPS avec vérification du certificat (contexte TLS par défaut de Python), délai de 5 s par opération réseau, réponse limitée à 1 Mio | `backend/app/breach.py` |
@@ -68,11 +68,13 @@ ni comptes, ni synchronisation, ni base de données.
 
 - **L'API ne s'authentifie pas auprès de l'interface.** Le jeton prouve à l'API qui l'appelle, pas
   l'inverse. Si l'API s'arrête, l'interface cesse aussitôt d'envoyer des requêtes vers son port, qu'un
-  autre programme pourrait occuper ; tant qu'elle tourne, elle garde ce port.
+  autre programme pourrait occuper ; tant qu'elle tourne, elle garde ce port pour elle seule, y compris
+  sous Windows (`SO_EXCLUSIVEADDRUSE`), où un autre programme pourrait sinon s'y attacher aussi.
 - **Le jeton n'arrête pas un logiciel malveillant.** Un programme qui lit la mémoire de l'interface
   ou de l'API obtient le jeton ; il pourrait aussi lire le clavier. C'est l'acteur 5, hors périmètre.
 - **En mode développement, le jeton est visible.** L'API lancée à la main l'affiche dans le terminal,
-  et il passe ensuite en argument de `mvnw`. Ce mode n'est pas celui de l'application lancée normalement.
+  et il passe ensuite en argument de `mvnw`. Avec `FLASK_DEBUG=1`, les traces d'erreur complètes
+  s'affichent aussi ; la console de débogage, elle, reste désactivée. Ce mode n'est pas celui de l'application lancée normalement.
 - **Have I Been Pwned voit le préfixe et l'adresse IP.** Le préfixe correspond à des centaines de
   mots de passe connus et à une infinité de mots de passe possibles, mais le service sait qu'une
   vérification a eu lieu depuis cette adresse. Décocher l'option et ne pas cliquer sur « Vérifier » évite tout appel.
@@ -96,7 +98,8 @@ ni comptes, ni synchronisation, ni base de données.
 - `backend/tests/test_auth.py` : toutes les routes refusent une requête sans jeton, avec un mauvais
   jeton ou sans jeton configuré ; le jeton présenté n'apparaît pas dans les journaux.
 - `backend/tests/test_managed_mode.py` : l'API lit le jeton sur l'entrée standard, annonce son port,
-  refuse un jeton vide, n'écrit jamais le jeton et s'arrête quand l'entrée standard se ferme.
+  refuse un jeton vide, n'écrit jamais le jeton et s'arrête quand l'entrée standard se ferme ; son port
+  ne peut pas être partagé et `FLASK_DEBUG` ne fait pas fuiter le mot de passe.
 - `frontend/src/test/java/app/services/BackendProcessTest.java` : le jeton change à chaque lancement
   et n'apparaît pas dans la ligne de commande ; l'arrêt tue aussi les processus enfants.
 - `frontend/src/test/java/app/ui/` : aucune vérification automatique quand l'option est décochée, réponses

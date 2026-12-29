@@ -2,13 +2,14 @@ import argparse
 import hmac
 import os
 import secrets
+import socket
 import sys
 import threading
 from typing import TextIO
 
 from flask import Flask, request
 from werkzeug.exceptions import HTTPException
-from werkzeug.serving import make_server
+from werkzeug.serving import ThreadedWSGIServer
 
 from app.api_v2 import api_v2, error
 
@@ -70,6 +71,21 @@ def too_large(_):
     return error("Requête trop volumineuse.", 413)
 
 
+class ExclusivePortServer(ThreadedWSGIServer):
+    """Server whose port no other program can share.
+
+    Werkzeug sets SO_REUSEADDR. On Windows, that option lets another program listen on the same
+    port, and receive the token and the password as soon as this server stops.
+    """
+
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def run_managed(stdin: TextIO, stdout: TextIO) -> None:
     """Serve the desktop client that started this process.
 
@@ -82,7 +98,9 @@ def run_managed(stdin: TextIO, stdout: TextIO) -> None:
         print("Jeton de session absent.", file=sys.stderr)
         sys.exit(2)
     app.config["API_TOKEN"] = token
-    server = make_server("127.0.0.1", 0, app, threaded=True)
+    # Flask reads FLASK_DEBUG by itself; in debug mode, tracebacks can quote the password.
+    app.debug = False
+    server = ExclusivePortServer("127.0.0.1", 0, app)
 
     def stop_when_client_leaves():
         stdin.read()
@@ -101,9 +119,9 @@ def run_dev() -> None:
     print("Interface (dans frontend/) :")
     print(f"  ./mvnw javafx:run -Dpsa.api.url=http://127.0.0.1:5000 -Dpsa.api.token={token}")
     # Local desktop app: listen on loopback only; debug mode is opt-in. No reloader: it would
-    # restart the process and draw a new token.
+    # restart the process and draw a new token. No debugger: its console ignores the token.
     debug = os.environ.get("FLASK_DEBUG") == "1"
-    app.run(host="127.0.0.1", port=5000, debug=debug, use_reloader=False)
+    app.run(host="127.0.0.1", port=5000, debug=debug, use_reloader=False, use_debugger=False)
 
 
 if __name__ == "__main__":

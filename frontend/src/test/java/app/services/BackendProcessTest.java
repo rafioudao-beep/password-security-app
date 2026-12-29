@@ -86,9 +86,9 @@ class BackendProcessTest {
     }
 
     @Test
-    void defaultCommandUsesUvInManagedMode() {
+    void defaultCommandUsesLockedDependenciesInManagedMode() {
         assertThat(BackendProcess.defaultCommand())
-                .containsExactly("uv", "run", "--project", ".", "python", "-m", "app.main", "--managed");
+                .containsExactly("uv", "run", "--locked", "--project", ".", "python", "-m", "app.main", "--managed");
     }
 
     @Test

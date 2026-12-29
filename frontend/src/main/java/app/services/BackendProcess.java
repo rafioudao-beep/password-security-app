@@ -64,9 +64,12 @@ public final class BackendProcess {
         this.token = token;
     }
 
-    /** Commande de lancement de l'API, à exécuter dans le dossier {@link #defaultWorkDir()}. */
+    /**
+     * Commande de lancement de l'API, à exécuter dans le dossier {@link #defaultWorkDir()}.
+     * {@code --locked} : seules les versions figées dans {@code uv.lock} peuvent être installées.
+     */
     public static List<String> defaultCommand() {
-        return List.of("uv", "run", "--project", ".", "python", "-m", "app.main", "--managed");
+        return List.of("uv", "run", "--locked", "--project", ".", "python", "-m", "app.main", "--managed");
     }
 
     /** Dossier du backend : propriété {@code psa.backend.dir}, par défaut {@code ../backend}. */

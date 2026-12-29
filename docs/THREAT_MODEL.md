@@ -62,7 +62,7 @@ ni comptes, ni synchronisation, ni base de données.
 | Des vérifications à chaque frappe multiplient les préfixes envoyés | Have I Been Pwned | La vérification part après 1 s sans frappe, ou sur le bouton « Vérifier », jamais à chaque touche. La case « Vérifier les fuites en ligne » coupe la vérification automatique ; seul un clic sur « Vérifier » envoie alors un préfixe. | `AnalyzeController.java` |
 | Un mot de passe copié reste dans le presse-papier | Autre application | Effacement au bout de 30 s et à la fermeture, seulement si le presse-papier contient encore ce mot de passe | `SecureClipboard.java` |
 | Quelqu'un lit l'écran par-dessus l'épaule | Personne à proximité | Champ masqué par défaut ; le surlignage des motifs n'apparaît que si l'utilisateur affiche le mot de passe | `analyze.fxml`, `AnalyzeController.java` |
-| Le mot de passe généré est prévisible | Attaquant qui connaît la méthode | Tirage avec le module `secrets` ; l'entropie affichée est celle du tirage réel | `backend/app/services/` |
+| Le mot de passe généré est prévisible | Attaquant qui connaît la méthode | Tirage avec le module `secrets` ; l'entropie renvoyée par l'API est celle du tirage réel | `backend/app/services/` |
 
 ## Limites connues
 

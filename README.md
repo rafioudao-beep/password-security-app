@@ -21,8 +21,8 @@ Une interface JavaFX dialogue avec une API Python/Flask qui tourne en local.
 - Phrases de passe de 4 à 10 mots français tirés d'une liste de 7 682 mots courants, sans mots grossiers ni choquants,
   soit environ 12,9 bits par mot.
   Séparateur au choix, majuscules et chiffre en option.
-- L'entropie exacte du résultat est affichée. Elle compte seulement les mots de passe que le générateur
-  peut produire (ceux qui contiennent chaque type coché) : 104,6 bits pour 16 caractères avec tous les types, 77,4 bits
+- L'API renvoie l'entropie exacte du résultat, que l'interface n'affiche pas. Elle compte seulement les mots
+  de passe que le générateur peut produire (ceux qui contiennent chaque type coché) : 104,6 bits pour 16 caractères avec tous les types, 77,4 bits
   pour 6 mots.
 - Tirage cryptographiquement sûr avec le module `secrets`.
 - Le bouton de copie efface le presse-papier au bout de 30 secondes, et à la fermeture de l'application,
@@ -38,12 +38,12 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
 - Niveau sur 5 : Très faible, Faible, Moyen, Fort, Très fort (moins de 10^3, 10^6, 10^8, 10^10 essais, ou plus).
 - Temps pour deviner le mot de passe dans quatre scénarios, en ordres de grandeur :
 
-  | Scénario | Vitesse supposée |
-  |---|---|
-  | En ligne, avec limitation | 100 essais par heure |
-  | En ligne, sans limitation | 10 essais par seconde |
-  | Hors ligne, hachage lent (bcrypt, Argon2) | 10 000 essais par seconde |
-  | Hors ligne, hachage rapide (MD5, SHA-1 sur GPU) | 10 milliards d'essais par seconde |
+  | Dans l'interface | Scénario | Vitesse supposée |
+  |---|---|---|
+  | Sur un site qui limite les essais | En ligne, avec limitation | 100 essais par heure |
+  | Sur un site sans limite d'essais | En ligne, sans limitation | 10 essais par seconde |
+  | Données volées, site bien protégé | Hors ligne, hachage lent (bcrypt, Argon2) | 10 000 essais par seconde |
+  | Données volées, site mal protégé | Hors ligne, hachage rapide (MD5, SHA-1 sur GPU) | 10 milliards d'essais par seconde |
 
 - Conseils tirés des motifs trouvés, par exemple « C'est l'un des 10 mots de passe les plus utilisés. »
 - L'analyse se fait pendant la saisie. Le mot de passe reste masqué ; une fois affiché, les motifs trouvés
@@ -66,8 +66,8 @@ essaierait en premier, estime le nombre d'essais nécessaires, puis garde le dé
 - Un mot de passe trouvé dans une fuite est classé « Très faible », quelle que soit l'estimation.
 
 ### Écran Sécurité
-Il explique la vérification des fuites, la différence entre l'entropie du générateur et l'estimation de
-l'analyseur, et les hypothèses des temps de cassage.
+Il explique, sans vocabulaire technique, ce que deviennent les mots de passe, comment les fuites sont
+vérifiées et ce que veulent dire les temps affichés.
 
 ### Interface
 - Thème sombre par défaut et thème clair, au choix en bas de la barre latérale. Le choix est gardé

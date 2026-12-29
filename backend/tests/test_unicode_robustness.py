@@ -8,12 +8,15 @@ import pytest
 from app.analysis import analyze
 from app.analysis.match import fold
 from app.main import app
+from tests.conftest import TEST_TOKEN
 
 
 @pytest.fixture
 def client():
     app.config["TESTING"] = False  # exceptions go through the error handlers, as in production
-    return app.test_client()
+    client = app.test_client()
+    client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {TEST_TOKEN}"
+    return client
 
 
 @pytest.mark.parametrize("password", ["ab1²34", "²²²²", "١٩٩٨abc", "İstanbul2024", "aİpassword"])

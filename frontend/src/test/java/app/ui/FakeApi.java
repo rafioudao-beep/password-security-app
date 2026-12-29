@@ -16,6 +16,9 @@ final class FakeApi {
     static final String GENERATE = "/api/v2/generate";
     static final String ANALYZE = "/api/v2/analyze";
     static final String BREACH = "/api/v2/breach";
+    /** Jeton attendu, comme celui que l'API reçoit de l'interface. */
+    static final String TOKEN = "ui-test-token";
+    private static final Reply REFUSED = new Reply(401, "{\"error\":\"Jeton manquant ou invalide.\"}", 0);
 
     record Reply(int status, String json, long delayMillis) {
     }
@@ -33,8 +36,10 @@ final class FakeApi {
                 counts.get(path).incrementAndGet();
                 String requestBody = new String(exchange.getRequestBody().readAllBytes(),
                         StandardCharsets.UTF_8);
-                Reply reply = handlers.getOrDefault(path, body -> new Reply(500, "{}", 0))
-                        .apply(requestBody);
+                boolean authorized = ("Bearer " + TOKEN)
+                        .equals(exchange.getRequestHeaders().getFirst("Authorization"));
+                Reply reply = !authorized ? REFUSED
+                        : handlers.getOrDefault(path, body -> new Reply(500, "{}", 0)).apply(requestBody);
                 sleep(reply.delayMillis());
                 byte[] body = reply.json().getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");

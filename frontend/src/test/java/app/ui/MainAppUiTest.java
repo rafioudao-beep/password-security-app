@@ -36,6 +36,7 @@ class MainAppUiTest {
         Preferences.userRoot().node(System.getProperty("psa.prefs.node")).clear();
         api = new FakeApi();
         System.setProperty("psa.api.url", api.url());
+        System.setProperty("psa.api.token", FakeApi.TOKEN);
     }
 
     @AfterAll
@@ -290,8 +291,6 @@ class MainAppUiTest {
 
         TextField password = find(robot, "#passwordField", TextField.class);
         waitUntil(() -> "a{b}\"c\\d".equals(password.getText()));
-        Label entropy = find(robot, "#entropyLabel", Label.class);
-        waitUntil(() -> "Entropie : 104,9 bits".equals(entropy.getText()));
         UiTestSupport.screenshot(robot, stage, "generate-result");
     }
 
@@ -415,7 +414,7 @@ class MainAppUiTest {
     void findingsCardShowsEmptyStateBeforeAnyResult(FxRobot robot) {
         robot.clickOn("#analyzeBtn");
         assertThat(find(robot, "#tipsCard", Node.class).isVisible()).isTrue();
-        assertThat(robot.lookup("Les motifs trouvés s'afficheront ici.").tryQuery()).isPresent();
+        assertThat(robot.lookup("Les points faibles trouvés s'afficheront ici.").tryQuery()).isPresent();
     }
 
     @Test
@@ -551,10 +550,13 @@ class MainAppUiTest {
     }
 
     @Test
-    void generateExplainsEntropyDifference(FxRobot robot) {
-        robot.clickOn("#generateBtn");
-        assertThat(robot.lookup((Label l) -> l.getText().startsWith("Entropie exacte du tirage"))
-                .tryQuery()).isPresent();
+    void screensAvoidJargon(FxRobot robot) {
+        for (String screen : new String[] {"#homeBtn", "#generateBtn", "#analyzeBtn", "#securityBtn"}) {
+            robot.clickOn(screen);
+            assertThat(robot.lookup(".label").queryAllAs(Label.class)).as(screen).isNotEmpty()
+                    .allSatisfy(l -> assertThat(l.getText()).doesNotContainIgnoringCase("entropie",
+                            "SHA-1", "k-anonymity", "bcrypt", "MD5", "hachage", "GPU", "127.0.0.1", "Flask", ".md"));
+        }
     }
 
     static String breach(String status, int count) {
@@ -584,8 +586,8 @@ class MainAppUiTest {
 
         Label breachLabel = find(robot, "#breachLabel", Label.class);
         waitUntil(() -> breachLabel.getText().contains("Vu 1 fois dans des fuites connues"));
-        Label guesses = find(robot, "#guessesLabel", Label.class);
-        waitUntil(() -> !guesses.getText().isEmpty()); // l'analyse est arrivée après
+        Label time = find(robot, "#offlineFastLabel", Label.class);
+        waitUntil(() -> !time.getText().isEmpty()); // l'analyse est arrivée après
         assertThat(find(robot, "#strengthLabel", Label.class).getText()).isEqualTo("Très faible");
     }
 

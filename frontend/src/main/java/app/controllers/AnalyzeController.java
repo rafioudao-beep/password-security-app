@@ -36,11 +36,13 @@ public class AnalyzeController {
     /** Pause de saisie avant la vérification des fuites (jamais à chaque frappe). */
     static final Duration BREACH_DELAY = Duration.seconds(1);
     private static final String BREACH_UNAVAILABLE =
-            "Vérification des fuites indisponible : l'analyse locale reste complète.";
+            "Vérification des fuites indisponible. Le reste de l'analyse est complet.";
     private static final String[] BREACH_CLASSES =
             {"breach-found", "breach-ok", "breach-unavailable", "breach-pending"};
-    private static final String INVALID_RESPONSE = "Réponse invalide de l'API.";
-    private static final String API_DOWN = "Impossible de joindre l'API Flask.";
+    private static final String INVALID_RESPONSE =
+            "L'application ne répond pas correctement. Fermez-la puis relancez-la.";
+    private static final String API_DOWN =
+            "L'application ne répond pas. Fermez-la puis relancez-la.";
     private static final String[] LEVEL_CLASSES =
             {"level-0", "level-1", "level-2", "level-3", "level-4"};
 
@@ -51,7 +53,6 @@ public class AnalyzeController {
     @FXML private Label errorLabel;
     @FXML private HBox strengthSegments;
     @FXML private Label strengthLabel;
-    @FXML private Label guessesLabel;
     @FXML private Label onlineThrottledLabel;
     @FXML private Label onlineUnthrottledLabel;
     @FXML private Label offlineSlowLabel;
@@ -84,6 +85,8 @@ public class AnalyzeController {
         debounce.setOnFinished(event -> analyze(passwordField.getText()));
         breachDebounce.setOnFinished(event -> checkBreach(passwordField.getText()));
         passwordField.textProperty().addListener((obs, old, text) -> onTextChanged(text));
+        // Saisie faite pendant le démarrage de l'API : l'analyser dès qu'elle est prête.
+        ApiClient.whenReady(() -> Platform.runLater(this::retryAfterStartup));
     }
 
     @FXML
@@ -164,7 +167,12 @@ public class AnalyzeController {
         cancelBreach();
         long current = breachGeneration;
         showBreach("Vérification des fuites…", "breach-pending");
-        breachPending = ApiClient.getDefault().breachAsync(password);
+        try {
+            breachPending = ApiClient.current().breachAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showBreach("", null); // la raison est déjà affichée sous le champ
+            return;
+        }
         breachPending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != breachGeneration) {
                 return; // réponse périmée : le texte ou l'option a changé depuis
@@ -177,7 +185,7 @@ public class AnalyzeController {
                 showBreach(foundMessage(result.count()), "breach-found");
                 refreshLevel();
             } else {
-                showBreach("Absent des fuites connues (base Have I Been Pwned).", "breach-ok");
+                showBreach("Absent des fuites connues.", "breach-ok");
             }
         }));
     }
@@ -209,13 +217,29 @@ public class AnalyzeController {
         }
     }
 
+    private void retryAfterStartup() {
+        String password = passwordField.getText();
+        if (password.isEmpty()) {
+            return;
+        }
+        analyze(password);
+        if (breachCheckBox.isSelected()) {
+            checkBreach(password);
+        }
+    }
+
     private void analyze(String password) {
         if (password.isEmpty()) {
             return;
         }
         cancelPending();
         long current = generation;
-        pending = ApiClient.getDefault().analyzeAsync(password);
+        try {
+            pending = ApiClient.current().analyzeAsync(password);
+        } catch (ApiClient.ApiUnavailableException e) {
+            showError(e.getMessage());
+            return;
+        }
         pending.whenComplete((result, error) -> Platform.runLater(() -> {
             if (current != generation) {
                 return; // réponse périmée : le texte a changé depuis
@@ -238,7 +262,6 @@ public class AnalyzeController {
         errorLabel.setText("");
         lastResult = result;
         lastPassword = password;
-        guessesLabel.setText("Nombre d'essais estimé : 10^" + Math.round(result.guessesLog10()));
 
         CrackTimes times = result.crackTimes();
         onlineThrottledLabel.setText(times.onlineThrottled().display());
@@ -271,7 +294,7 @@ public class AnalyzeController {
         boolean found = !matchesContainer.getChildren().isEmpty()
                 || !result.feedback().warning().isEmpty()
                 || !result.feedback().suggestions().isEmpty();
-        showFindingsPlaceholder(found ? null : "Aucun motif courant trouvé.");
+        showFindingsPlaceholder(found ? null : "Aucun point faible courant trouvé.");
         updateHighlight();
         // Le niveau en dernier : quand il s'affiche, le reste du résultat est déjà en place.
         refreshLevel();
@@ -329,7 +352,6 @@ public class AnalyzeController {
         lastResult = null;
         lastPassword = "";
         refreshLevel();
-        guessesLabel.setText("");
         for (Label label : List.of(onlineThrottledLabel, onlineUnthrottledLabel, offlineSlowLabel,
                 offlineFastLabel)) {
             label.setText("");
@@ -338,7 +360,7 @@ public class AnalyzeController {
         tipsContainer.getChildren().clear();
         warningLabel.setText("");
         warningLabel.setManaged(false);
-        showFindingsPlaceholder("Les motifs trouvés s'afficheront ici.");
+        showFindingsPlaceholder("Les points faibles trouvés s'afficheront ici.");
         updateHighlight();
     }
 }

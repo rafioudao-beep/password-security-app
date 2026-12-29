@@ -343,11 +343,6 @@
     -fx-text-fill: -psa-level-0;
     -fx-font-family: "IBM Plex Sans SmBld";
 }
-.entropy-label {
-    -fx-font-size: 14px;
-    -fx-font-family: "IBM Plex Sans SmBld";
-    -fx-text-fill: -psa-accent;
-}
 .options-box {
     -fx-padding: 12 4 4 4;
 }

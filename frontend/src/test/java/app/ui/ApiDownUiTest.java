@@ -38,7 +38,7 @@ class ApiDownUiTest {
         robot.clickOn("#analyzeBtn").clickOn("#passwordField").write("x");
 
         Label error = robot.lookup("#errorLabel").queryAs(Label.class);
-        waitFor(5, TimeUnit.SECONDS, () -> error.getText().contains("Impossible de joindre l'API Flask"));
+        waitFor(5, TimeUnit.SECONDS, () -> error.getText().contains("L'application ne répond pas"));
         Label breach = robot.lookup("#breachLabel").queryAs(Label.class);
         waitFor(5, TimeUnit.SECONDS, () -> breach.getText().contains("indisponible"));
         UiTestSupport.screenshot(robot, stage, "analyze-api-down");

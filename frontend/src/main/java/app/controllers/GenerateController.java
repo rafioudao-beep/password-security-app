@@ -9,7 +9,6 @@ import app.services.dto.GenerateResponse;
 import app.services.dto.PassphraseOptions;
 import app.services.dto.PasswordOptions;
 import app.ui.Icons;
-import app.utils.EntropyFormat;
 import app.utils.SecureClipboard;
 import app.utils.StyleSetter;
 import java.util.LinkedHashMap;
@@ -53,7 +52,6 @@ public class GenerateController {
     @FXML private CheckBox addDigitCheck;
     @FXML private Button generatebtn;
     @FXML private TextField passwordField;
-    @FXML private Label entropyLabel;
     @FXML private Label errorlabel;
     @FXML private Label clipboardLabel;
     @FXML private Button copyButton;
@@ -94,25 +92,24 @@ public class GenerateController {
 
         setLoadingStyle(errorlabel, "Génération en cours…");
         passwordField.clear();
-        entropyLabel.setText("");
         generatebtn.setDisable(true);
 
         Thread worker = new Thread(() -> {
             try {
-                ApiClient api = ApiClient.getDefault();
+                ApiClient api = ApiClient.current();
                 GenerateResponse response = passphrase
                         ? api.generatePassphrase(passphraseOptions)
                         : api.generatePassword(passwordOptions);
                 Platform.runLater(() -> {
                     passwordField.setText(response.password());
-                    entropyLabel.setText(EntropyFormat.format(response.entropyBits()));
                     StyleSetter.clear(errorlabel);
                 });
-            } catch (ApiClient.ApiException e) {
+            } catch (ApiClient.ApiException | ApiClient.ApiUnavailableException e) {
                 Platform.runLater(() -> setErrorStyle(errorlabel, e.getMessage()));
             } catch (Exception e) {
                 Platform.runLater(() ->
-                        setErrorStyle(errorlabel, "Impossible de joindre l'API Flask."));
+                        setErrorStyle(errorlabel,
+                                "L'application ne répond pas. Fermez-la puis relancez-la."));
                 e.printStackTrace();
             } finally {
                 Platform.runLater(() -> generatebtn.setDisable(false));

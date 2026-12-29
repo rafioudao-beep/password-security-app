@@ -7,12 +7,15 @@ import pytest
 
 from app.main import app
 from app.version import __version__
+from tests.conftest import TEST_TOKEN
 
 
 @pytest.fixture
 def client():
     app.config["TESTING"] = True
-    return app.test_client()
+    client = app.test_client()
+    client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {TEST_TOKEN}"
+    return client
 
 
 def test_generate_returns_password_of_requested_length(client):

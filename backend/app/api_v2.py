@@ -51,9 +51,11 @@ def read_password():
     if not isinstance(password, str) or not password:
         return None, error("'password' doit être une chaîne non vide.")
     if len(password) > MAX_ANALYZED_LENGTH:
-        return None, error(f"'password' ne doit pas dépasser {MAX_ANALYZED_LENGTH} caractères.")
+        return None, error(
+            f"Le mot de passe ne doit pas dépasser {MAX_ANALYZED_LENGTH} caractères."
+        )
     if any(0xD800 <= ord(c) <= 0xDFFF for c in password):
-        return None, error("'password' contient des caractères invalides.")
+        return None, error("Le mot de passe contient des caractères invalides.")
     return password, None
 
 

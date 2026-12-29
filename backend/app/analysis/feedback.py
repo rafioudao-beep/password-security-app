@@ -37,7 +37,7 @@ def label(match: Match) -> str:
         if match.reversed:
             text += " (à l'envers)"
         if match.l33t:
-            text += " (l33t)"
+            text += " (lettres remplacées)"
         return text
     if match.pattern == "spatial":
         return f"Suite de touches ({match.graph.upper()})"
@@ -60,9 +60,9 @@ def _pattern_feedback(match: Match, alone: bool) -> tuple[str, list[str]]:
         warning = (
             "Les rangées de touches comme « azerty » sont faciles à deviner."
             if match.turns == 1
-            else "Les motifs courts au clavier sont faciles à deviner."
+            else "Les suites de touches courtes sont faciles à deviner."
         )
-        return warning, ["Utilisez un motif plus long avec plus de virages."]
+        return warning, ["Évitez les touches qui se suivent sur le clavier."]
     if pattern == "repeat":
         warning = (
             "Les répétitions comme « aaa » sont faciles à deviner."
@@ -132,6 +132,6 @@ def _dictionary_feedback(match: Match, alone: bool) -> tuple[str, list[str]]:
     if match.l33t and match.sub:
         char = min(match.sub)
         suggestions.append(
-            f"Remplacer « {match.sub[char]} » par « {char} » ne trompe pas les attaquants."
+            f"Remplacer « {match.sub[char]} » par « {char} » ne trompe pas les pirates."
         )
     return warning, suggestions

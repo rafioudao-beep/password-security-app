@@ -16,7 +16,7 @@ def test_french_word_warning_names_the_word():
 
 def test_l33t_suggestion():
     suggestions = analyze("p@ssword")["feedback"]["suggestions"]
-    assert "Remplacer « a » par « @ » ne trompe pas les attaquants." in suggestions
+    assert "Remplacer « a » par « @ » ne trompe pas les pirates." in suggestions
 
 
 def test_keyboard_warning():
